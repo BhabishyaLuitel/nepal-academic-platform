@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { CasMasthead } from "@/components/assessment/cas-masthead";
+import { TapRow } from "@/components/ui/tap-row";
 
 export default async function AssignmentAssessmentPage(
   props: PageProps<"/teacher/assessment/[assignmentId]">,
@@ -39,42 +39,37 @@ export default async function AssignmentAssessmentPage(
     <div className="cas-theme">
       <Breadcrumbs
         items={[
-          { label: "Assessment", href: "/teacher/assessment" },
+          { label: "Marks", href: "/teacher/assessment" },
           { label: `${assignment.subject.name} — ${assignment.grade.name} ${assignment.section.name}` },
         ]}
       />
       <CasMasthead
-        eyebrow="Continuous Assessment"
         title={`${assignment.subject.name} — ${assignment.grade.name} ${assignment.section.name}`}
-        subtitle="Pick a curriculum unit to score students on."
+        subtitle="Choose the unit you want to mark."
       />
 
       {!curriculumSubject && (
-        <p className="mt-6 text-sm text-amber-600">
+        <p className="cas-notice warn mt-6">
           No curriculum has been loaded yet for {assignment.grade.name} — {assignment.subject.name}.
         </p>
       )}
       {curriculumSubject && units.every((unit) => unit._count.learningAchievements === 0) && (
-        <p className="mt-6 text-sm text-amber-600">
+        <p className="cas-notice warn mt-6">
           This subject has units, but no skill areas / learning achievements have been set up
           for continuous assessment yet.
         </p>
       )}
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3 md:grid-cols-2">
         {units
           .filter((unit) => unit._count.learningAchievements > 0)
           .map((unit) => (
-            <Link
+            <TapRow
               key={unit.id}
               href={`/teacher/assessment/${assignment.id}/${unit.id}`}
-              className="cas-card p-4 hover:border-[color:var(--cas-accent)]"
-            >
-              <p className="font-medium text-[color:var(--cas-ink)]">{unit.title}</p>
-              <p className="cas-label mt-2">
-                {unit._count.learningAchievements} skill areas
-              </p>
-            </Link>
+              title={unit.title}
+              detail={`${unit._count.learningAchievements} skill areas`}
+            />
           ))}
       </div>
     </div>

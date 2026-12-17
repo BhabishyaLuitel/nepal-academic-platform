@@ -1,3 +1,5 @@
+import { CasMasthead } from "@/components/assessment/cas-masthead";
+import { TapRow } from "@/components/ui/tap-row";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminCasGuide } from "@/components/admin/admin-cas-guide";
@@ -6,42 +8,42 @@ export default async function AdminOverviewPage() {
   const session = await auth();
   const schoolId = session!.user.schoolId;
 
-  const [academicYears, grades, subjects, teachers, assignments] = await Promise.all([
+  const [academicYears, grades, students, subjects, teachers, assignments] = await Promise.all([
     prisma.academicYear.count({ where: { schoolId } }),
     prisma.grade.count({ where: { schoolId } }),
+    prisma.student.count({ where: { section: { grade: { schoolId } } } }),
     prisma.subject.count({ where: { schoolId } }),
     prisma.user.count({ where: { schoolId, role: "TEACHER" } }),
     prisma.teacherAssignment.count({ where: { teacher: { schoolId } } }),
   ]);
 
-  const stats = [
-    { label: "Academic Years", value: academicYears },
-    { label: "Grades", value: grades },
-    { label: "Subjects", value: subjects },
-    { label: "Teachers", value: teachers },
-    { label: "Teacher Assignments", value: assignments },
+  const steps = [
+    { href: "/admin/academic-years", title: "Academic years", count: academicYears },
+    { href: "/admin/grades", title: "Grades and sections", count: grades },
+    { href: "/admin/students", title: "Students", count: students },
+    { href: "/admin/subjects", title: "Subjects", count: subjects },
+    { href: "/admin/teachers", title: "Teachers", count: teachers },
+    { href: "/admin/assignments", title: "Who teaches what", count: assignments },
   ];
 
   return (
     <div>
-      <div className="cas-masthead">
-        <p className="cas-eyebrow">School Administration</p>
-        <h1 className="cas-title">Overview</h1>
-        <p className="cas-subtitle">
-          Set up your school&apos;s academic structure before teachers can start planning lessons.
-        </p>
-      </div>
-      <div className="mt-4">
-        <AdminCasGuide />
-      </div>
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {stats.map((stat) => (
-          <div key={stat.label} className="cas-card p-4">
-            <p className="text-2xl font-semibold text-[color:var(--cas-ink)]">{stat.value}</p>
-            <p className="cas-label mt-1">{stat.label}</p>
-          </div>
+      <CasMasthead
+        title="School setup"
+        subtitle="Work down this list. Teachers can start planning once every line has something in it."
+        actions={<AdminCasGuide />}
+      />
+      <ol className="mt-6 max-w-3xl space-y-2">
+        {steps.map((step) => (
+          <li key={step.href}>
+            <TapRow
+              href={step.href}
+              title={step.title}
+              detail={step.count === 0 ? "Nothing added yet" : `${step.count} added`}
+            />
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   );
 }

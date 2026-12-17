@@ -163,10 +163,16 @@ not a specific term/quarter. This is a known gap (§7), not an oversight.
 The real brand, pulled directly from springdale.edu.np's own compiled CSS (not
 guessed): primary `#008266` (teal-green — their own CSS confusingly calls it "navy"),
 gold accent `#eab308`, cream `#f8fafc`, Playfair Display headings + Inter body. Defined
-in `app/globals.css`'s `@theme inline` block and aliased to the `brand-*` Tailwind
-utilities every page already uses.
+as `--cas-*` variables in `app/globals.css`.
 
-The `.cas-*` classes in the same file (`.cas-card`, `.cas-table`, `.cas-masthead`,
+**Redesigned December 2026 for non-technical users**, approved by the owner. Teachers work
+on phones (fixed bottom menu, one step per screen, large rows to tap, no sideways
+scrolling, Save always visible); admins work on computers (side menu, list on the left,
+add form on the right). Green is only for the main button and the current page, gold only
+for "Today". The school website's banner, gradients and gold labels were dropped on
+purpose. Phone tables use `.cas-stack` with `data-label` on each cell.
+
+The `.cas-*` classes in the same file (`.cas-card`, `.cas-table`, `.cas-title`,
 `.cas-badge`, etc.) are named for their origin (the CAS assessment pages) but are now
 the **app-wide default design system** — admin, teacher, login all use them. Don't be
 misled by the name into thinking they're CAS-scoped; they aren't anymore (see the

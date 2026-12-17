@@ -46,25 +46,6 @@ function parseScore(value: FormDataEntryValue | null): number | null {
   return n;
 }
 
-/**
- * The scoring grid submits each cell under two field names (the desktop table's
- * and the mobile card's — see the page component for why). Only one of the two
- * layouts is ever visible to the user, so whichever value differs from what was
- * already stored is the one they actually changed; if neither differs, the
- * value is unchanged either way.
- */
-function resolveScore(
-  desktopRaw: FormDataEntryValue | null,
-  mobileRaw: FormDataEntryValue | null,
-  previousScore: number | null,
-): number | null {
-  const desktop = parseScore(desktopRaw);
-  const mobile = parseScore(mobileRaw);
-  if (desktop === mobile) return desktop;
-  if (desktop !== previousScore) return desktop;
-  return mobile;
-}
-
 export async function saveRegularScores(formData: FormData) {
   const session = await auth();
   if (!session?.user || session.user.role !== "TEACHER") {
@@ -101,11 +82,10 @@ export async function saveRegularScores(formData: FormData) {
   for (const student of students) {
     for (const achievement of achievements) {
       const key = `${student.id}__${achievement.id}`;
-      const desktopRaw = formData.get(`score_${key}`);
-      const mobileRaw = formData.get(`score_${key}__m`);
-      if (desktopRaw === null && mobileRaw === null) continue;
-      const score = resolveScore(desktopRaw, mobileRaw, previousByKey.get(key) ?? null);
-      if (score === null) continue;
+      const score = parseScore(formData.get(`score_${key}`));
+      // The form sends every mark on the page. Leave unchanged ones alone, so
+      // they keep the date they were given.
+      if (score === null || score === previousByKey.get(key)) continue;
 
       await prisma.assessmentScore.upsert({
         where: {

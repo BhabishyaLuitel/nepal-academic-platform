@@ -59,3 +59,23 @@ export async function createAcademicPlan(formData: FormData) {
 
   revalidatePath(`/teacher/planning/${assignmentId}/${unitId}`);
 }
+
+/** Mark a period as taught, skipped or planned. */
+export async function setPeriodStatus(formData: FormData) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "TEACHER") {
+    redirect("/login");
+  }
+  const periodId = String(formData.get("periodId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "PLANNED" && status !== "TAUGHT" && status !== "SKIPPED") return;
+
+  const period = await prisma.planPeriod.findUnique({
+    where: { id: periodId },
+    include: { academicPlan: { select: { teacherId: true } } },
+  });
+  if (!period || period.academicPlan.teacherId !== session.user.id) return;
+
+  await prisma.planPeriod.update({ where: { id: periodId }, data: { status } });
+  revalidatePath("/teacher/planning", "layout");
+}

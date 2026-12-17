@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import { LogIn } from "lucide-react";
 import { authenticate } from "./actions";
 
 export function LoginForm() {
@@ -14,7 +13,7 @@ export function LoginForm() {
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="redirectTo" value="/" />
       <div>
-        <label htmlFor="email" className="block text-base font-medium text-slate-700">
+        <label htmlFor="email" className="mb-1 block text-[15px] font-medium">
           Email
         </label>
         <input
@@ -23,11 +22,11 @@ export function LoginForm() {
           type="email"
           required
           autoComplete="email"
-          className="mt-1 block min-h-11 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue"
+          className="cas-text"
         />
       </div>
       <div>
-        <label htmlFor="password" className="block text-base font-medium text-slate-700">
+        <label htmlFor="password" className="mb-1 block text-[15px] font-medium">
           Password
         </label>
         <input
@@ -36,20 +35,19 @@ export function LoginForm() {
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1 block min-h-11 w-full rounded-md border border-slate-300 px-3 py-2.5 text-base shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue"
+          className="cas-text"
         />
       </div>
       {errorMessage && (
-        <p className="text-base text-red-600" role="alert">
+        <p className="text-base text-[color:var(--cas-error)]" role="alert">
           {errorMessage}
         </p>
       )}
       <button
         type="submit"
         disabled={isPending}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand-green px-4 py-2.5 text-base font-medium text-white hover:bg-brand-green-dark disabled:opacity-60"
+        className="btn btn-primary w-full"
       >
-        {!isPending && <LogIn size={18} aria-hidden="true" />}
         {isPending ? "Signing in..." : "Sign in"}
       </button>
     </form>

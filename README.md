@@ -101,8 +101,9 @@ teach. From there:
   homework, assessment ideas) — which the teacher then edits and saves like a normal
   document. AI drafts it, the teacher owns the final version.
 - **Assessment (the CAS scoring itself)** — for a chosen class and unit, a spreadsheet-like
-  grid lists every student down the side and every skill area across the top, with a
-  dropdown (1–4) per cell — exactly mirroring the paper register's layout. Opening a single
+  grid lists every student down the side and every skill area across the top, with 1–2–3–4
+  boxes to tap in each cell, like the paper register. On a phone each student becomes a
+  block and the Save button stays on screen. Opening a single
   student additionally offers:
   - a **remedial ("after support") score and a remarks field** per skill area, for
     students who needed a second attempt;
@@ -244,7 +245,7 @@ request. Passwords are hashed with bcrypt; nothing is ever stored or logged in p
 | ORM | Prisma 7 (`@prisma/adapter-pg` driver adapter) |
 | Auth | Auth.js / NextAuth v5, credentials provider, JWT sessions |
 | Password hashing | bcryptjs |
-| AI | Google Gemini API (`@google/genai`), model `gemini-2.5-flash` |
+| AI | Google Gemini API (`@google/genai`), model `gemini-3.5-flash-lite` (override with `GEMINI_MODEL`) |
 | Validation | Zod |
 
 ## Project structure
@@ -261,7 +262,7 @@ app/
   login/             Login page + its Server Action
   api/auth/          Auth.js's own API route
 components/
-  ui/                Shared building blocks (buttons, breadcrumbs, save banners, selects)
+  ui/                Shared building blocks (buttons, breadcrumbs, save banners, mark boxes, tap rows)
   assessment/        Assessment-screen-specific components (rubric scorer, ledger upload, guide)
 lib/
   auth.ts            Auth.js configuration (the credentials provider, session shape)

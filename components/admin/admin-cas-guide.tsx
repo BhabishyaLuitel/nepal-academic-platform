@@ -2,12 +2,12 @@ import { GuidePanel, GuideSection } from "@/components/guide-panel";
 
 export function AdminCasGuide() {
   return (
-    <GuidePanel title="How Continuous Assessment Works">
+    <GuidePanel title="How marking works">
       <GuideSection title="What teachers are doing">
         <p>
           Teachers score each student 1-4 per learning achievement — the same scale
           they already use in the printed record book — under each subject&apos;s{" "}
-          <strong>Assessment</strong> section. They can score with regular evaluation
+          <strong>Marks</strong> section. They can score with regular evaluation
           entries, and re-score after remedial support if a student needs it.
         </p>
       </GuideSection>
@@ -15,8 +15,8 @@ export function AdminCasGuide() {
       <GuideSection title="Where the numbers come from">
         <p>
           Percentage, GPA, and grade are calculated automatically from those 1-4
-          scores — teachers never enter a percentage by hand. The <strong>Report
-          Card</strong> section rolls every subject up into each student&apos;s overall
+          scores — teachers never enter a percentage by hand. The <strong>Reports</strong>
+          section rolls every subject up into each student&apos;s overall
           GPA, WGPA, and Percentage.
         </p>
       </GuideSection>
@@ -32,8 +32,8 @@ export function AdminCasGuide() {
 
       <GuideSection title="Setting up a class">
         <p>
-          A subject only shows up under a teacher&apos;s Assessment section once you&apos;ve
-          created the <strong>Teacher Assignment</strong> (subject + grade + section +
+          A subject only shows up under a teacher&apos;s Marks section once you&apos;ve
+          added it under <strong>Who teaches what</strong> (subject + grade + section +
           academic year) — that&apos;s what connects a teacher to a class here.
         </p>
       </GuideSection>

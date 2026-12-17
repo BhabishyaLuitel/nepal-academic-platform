@@ -10,16 +10,19 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { auth } from "@/lib/auth";
+import { NavLinks, type NavItem } from "@/components/nav-links";
 import { SignOutButton } from "@/components/sign-out-button";
 
-const navItems = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/academic-years", label: "Academic Years", icon: CalendarRange },
-  { href: "/admin/grades", label: "Grades & Sections", icon: School },
-  { href: "/admin/students", label: "Students", icon: Users },
-  { href: "/admin/subjects", label: "Subjects", icon: BookMarked },
-  { href: "/admin/teachers", label: "Teachers", icon: UserRound },
-  { href: "/admin/assignments", label: "Assignments", icon: ClipboardList },
+const icon = { size: 18, strokeWidth: 1.5, "aria-hidden": true } as const;
+
+const navItems: NavItem[] = [
+  { href: "/admin", label: "Overview", icon: <LayoutDashboard {...icon} />, exact: true },
+  { href: "/admin/academic-years", label: "Academic years", icon: <CalendarRange {...icon} /> },
+  { href: "/admin/grades", label: "Grades & sections", icon: <School {...icon} /> },
+  { href: "/admin/students", label: "Students", icon: <Users {...icon} /> },
+  { href: "/admin/subjects", label: "Subjects", icon: <BookMarked {...icon} /> },
+  { href: "/admin/teachers", label: "Teachers", icon: <UserRound {...icon} /> },
+  { href: "/admin/assignments", label: "Who teaches what", icon: <ClipboardList {...icon} /> },
 ];
 
 export default async function AdminLayout({
@@ -33,30 +36,20 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="h-1.5 bg-brand-navy" />
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div>
-            <p className="text-sm text-slate-500">School Admin</p>
-            <p className="text-lg font-semibold text-slate-900">{session.user.name}</p>
-          </div>
+    <div className="min-h-screen lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+      <aside className="flex flex-col border-b border-[color:var(--cas-border)] bg-[color:var(--cas-surface)] p-4 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0">
+        <Link href="/admin" className="px-3 py-2 font-heading text-xl font-medium">
+          Springdale
+        </Link>
+        <nav aria-label="Main" className="mt-4 flex flex-wrap gap-1 lg:flex-col">
+          <NavLinks items={navItems} variant="side" />
+        </nav>
+        <div className="mt-4 flex items-center justify-between gap-2 lg:mt-auto lg:block lg:border-t lg:border-[color:var(--cas-border)] lg:pt-4">
+          <p className="px-3 text-[15px] font-medium">{session.user.name}</p>
           <SignOutButton />
         </div>
-        <nav className="mx-auto flex max-w-6xl flex-wrap gap-1 px-6">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex min-h-11 items-center gap-2 rounded-t-md px-3 py-2 text-base text-slate-600 hover:bg-slate-100 hover:text-brand-green"
-            >
-              <item.icon size={18} aria-hidden="true" />
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+      </aside>
+      <main className="w-full max-w-[1280px] px-4 py-8 lg:px-8">{children}</main>
     </div>
   );
 }

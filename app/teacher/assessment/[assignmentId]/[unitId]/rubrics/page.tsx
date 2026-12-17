@@ -39,25 +39,21 @@ export default async function UnitRubricsPage(
     <div className="cas-theme">
       <Breadcrumbs
         items={[
-          { label: "Assessment", href: "/teacher/assessment" },
+          { label: "Marks", href: "/teacher/assessment" },
           {
             label: `${assignment.subject.name} — ${className}`,
             href: `/teacher/assessment/${assignmentId}`,
           },
           { label: unit.title, href: `/teacher/assessment/${assignmentId}/${unitId}` },
-          { label: "Custom rubrics" },
+          { label: "Rubrics" },
         ]}
       />
       <CasMasthead
-        eyebrow="Custom Rubrics"
-        title={unit.title}
+        eyebrow={unit.title}
+        title="Rubrics for this unit"
         subtitle={`Build a rubric just for this unit — it shows up alongside the standard ${assignment.subject.name} rubrics on every student's Rubrics tab.`}
       />
-      {created && (
-        <div className="mt-6">
-          <SavedBanner message="Rubric created" />
-        </div>
-      )}
+      {created && <SavedBanner message="Rubric created" />}
 
       {customRubrics.length > 0 && (
         <div className="mt-6 space-y-4">
@@ -65,9 +61,9 @@ export default async function UnitRubricsPage(
             <div key={rubric.id} className="cas-card p-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-medium text-[color:var(--cas-ink)]">{rubric.title}</p>
-                  <p className="text-sm text-[color:var(--cas-ink-dim)]">{rubric.description}</p>
-                  <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-[color:var(--cas-ink-faint)]">
+                  <p className="text-base font-medium">{rubric.title}</p>
+                  <p className="mt-1 text-[15px] text-[color:var(--cas-ink-dim)]">{rubric.description}</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[color:var(--cas-ink-dim)]">
                     {rubric.criteria.map((c) => (
                       <li key={c.id}>{c.name}</li>
                     ))}
@@ -79,10 +75,10 @@ export default async function UnitRubricsPage(
                   <input type="hidden" name="rubricId" value={rubric.id} />
                   <button
                     type="submit"
-                    className="p-1.5 text-[color:var(--cas-ink-faint)] hover:text-red-600"
-                    aria-label="Delete rubric"
+                    className="flex size-11 items-center justify-center rounded-lg text-[color:var(--cas-ink-dim)] hover:text-[color:var(--cas-error)]"
+                    aria-label={`Delete rubric ${rubric.title}`}
                   >
-                    <Trash2 size={16} aria-hidden="true" />
+                    <Trash2 size={18} strokeWidth={1.5} aria-hidden="true" />
                   </button>
                 </form>
               </div>
@@ -92,7 +88,7 @@ export default async function UnitRubricsPage(
       )}
 
       <div className="mt-6">
-        <h2 className="cas-label mb-2">Create a new rubric for this unit</h2>
+        <h2 className="mb-3 text-lg font-medium">Make a new rubric</h2>
         <CreateRubricForm
           action={createCustomRubric}
           hiddenFields={{ assignmentId, unitId }}

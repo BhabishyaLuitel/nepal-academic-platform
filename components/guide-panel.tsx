@@ -24,10 +24,10 @@ export function GuidePanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="cas-card inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-[color:var(--cas-accent)]"
+        className="btn btn-secondary"
       >
-        <HelpCircle size={16} aria-hidden="true" />
-        Guide
+        <HelpCircle size={18} strokeWidth={1.5} aria-hidden="true" />
+        Help
       </button>
 
       {open && (
@@ -38,19 +38,19 @@ export function GuidePanel({
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-black/30"
           />
-          <div className="relative flex h-full w-full max-w-sm flex-col overflow-y-auto bg-[color:var(--cas-surface)] p-6 shadow-xl">
+          <div className="relative flex h-full w-full max-w-sm flex-col overflow-y-auto bg-[color:var(--cas-surface)] p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[color:var(--cas-ink)]">{title}</h2>
+              <h2 className="text-lg font-medium">{title}</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="rounded-full p-1 text-[color:var(--cas-ink-faint)] hover:text-[color:var(--cas-ink)]"
+                className="-mr-3 flex size-11 items-center justify-center rounded-lg text-[color:var(--cas-ink-dim)] hover:bg-[color:var(--cas-surface-2)]"
               >
-                <X size={20} aria-hidden="true" />
+                <X size={20} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
-            <div className="mt-4 space-y-5 text-sm text-[color:var(--cas-ink-dim)]">{children}</div>
+            <div className="mt-4 space-y-6 text-[15px] text-[color:var(--cas-ink-dim)]">{children}</div>
           </div>
         </div>
       )}
@@ -67,7 +67,7 @@ export function GuideSection({
 }) {
   return (
     <section>
-      <h3 className="cas-label mb-2">{title}</h3>
+      <h3 className="mb-2 text-base font-medium">{title}</h3>
       <div className="space-y-2 leading-relaxed">{children}</div>
     </section>
   );

@@ -6,10 +6,11 @@ import { LogOut } from "lucide-react";
 export function SignOutButton() {
   return (
     <button
+      type="button"
       onClick={() => signOut({ redirectTo: "/login" })}
-      className="flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-base text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[15px] text-[color:var(--cas-ink-dim)] hover:bg-[color:var(--cas-surface-2)] hover:text-[color:var(--cas-ink)]"
     >
-      <LogOut size={18} aria-hidden="true" />
+      <LogOut size={18} strokeWidth={1.5} aria-hidden="true" />
       Sign out
     </button>
   );

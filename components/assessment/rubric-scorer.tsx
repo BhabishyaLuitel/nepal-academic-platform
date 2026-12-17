@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { computeRubricResult } from "@/lib/grading";
+import { ACHIEVEMENT_LEVELS, computeRubricResult } from "@/lib/grading";
 
 type Criterion = {
   id: string;
@@ -19,12 +19,7 @@ type RubricData = {
   criteria: Criterion[];
 };
 
-const LEVEL_HEADS = [
-  { level: 4, label: "4 · Excellent" },
-  { level: 3, label: "3 · Good" },
-  { level: 2, label: "2 · Basic" },
-  { level: 1, label: "1 · Needs work" },
-] as const;
+const LEVEL_HEADS = ACHIEVEMENT_LEVELS.map((l) => ({ level: l.level, label: `${l.level} ${l.label}` })).reverse();
 
 /**
  * Level cells are click/keyboard-selectable but never contenteditable — a
@@ -55,19 +50,17 @@ export function RubricScorer({
         const anyScored = rubric.criteria.some((c) => scores[c.id] != null);
 
         return (
-          <div key={rubric.id} className="cas-card overflow-x-auto">
-            <div className="cas-card-head px-4 py-3">
-              <p className="font-medium text-[color:var(--cas-ink)]">{rubric.title}</p>
-              <p className="text-sm text-[color:var(--cas-ink-dim)]">{rubric.description}</p>
+          <div key={rubric.id} className="cas-card md:overflow-x-auto">
+            <div className="border-b border-[color:var(--cas-border-strong)] p-4">
+              <h3 className="text-base font-medium">{rubric.title}</h3>
+              <p className="mt-1 text-[15px] text-[color:var(--cas-ink-dim)]">{rubric.description}</p>
             </div>
-            <table className="cas-table w-full text-left text-sm" style={{ minWidth: 760 }}>
+            <table className="cas-table cas-stack md:min-w-[760px]">
               <thead>
                 <tr>
-                  <th className="px-3 py-2">Criterion</th>
+                  <th>Criterion</th>
                   {LEVEL_HEADS.map((h) => (
-                    <th key={h.level} className="px-3 py-2">
-                      {h.label}
-                    </th>
+                    <th key={h.level}>{h.label}</th>
                   ))}
                 </tr>
               </thead>
@@ -82,14 +75,13 @@ export function RubricScorer({
                   };
                   return (
                     <tr key={c.id}>
-                      <td className="px-3 py-2 align-top font-medium text-[color:var(--cas-ink)]">
-                        {c.name}
-                      </td>
+                      <td className="align-top text-base font-medium">{c.name}</td>
                       {LEVEL_HEADS.map((h) => {
                         const isSelected = selected === h.level;
                         return (
                           <td
                             key={h.level}
+                            data-label={h.label}
                             tabIndex={0}
                             role="button"
                             aria-pressed={isSelected}
@@ -100,14 +92,7 @@ export function RubricScorer({
                                 selectLevel(c.id, h.level);
                               }
                             }}
-                            className="cursor-pointer select-none px-3 py-2 align-top text-xs outline-none"
-                            style={{
-                              color: isSelected ? "var(--cas-ink)" : "var(--cas-ink-dim)",
-                              background: isSelected
-                                ? "color-mix(in srgb, var(--cas-accent) 14%, var(--cas-surface))"
-                                : undefined,
-                              boxShadow: isSelected ? "inset 0 0 0 2px var(--cas-accent)" : undefined,
-                            }}
+                            className={`level-cell wide ${isSelected ? "selected" : ""}`}
                           >
                             {levelText[h.level]}
                           </td>
@@ -117,25 +102,22 @@ export function RubricScorer({
                   );
                 })}
               </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={2} className="px-3 py-3 text-right text-[color:var(--cas-ink-dim)]">
-                    Sum &middot; Percentage &middot; Grade
-                  </td>
-                  <td colSpan={3} className="px-3 py-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="cas-readout">
-                        {result.sum} / {result.totalPossible}
-                      </span>
-                      <span className="cas-readout">{anyScored ? `${result.percentage.toFixed(1)}%` : "—"}</span>
-                      <span className="cas-readout grade">
-                        {anyScored ? `${result.grade} (GPA ${result.gpa})` : "—"}
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              </tfoot>
             </table>
+            <p className="border-t border-[color:var(--cas-border-strong)] p-4 text-[15px] text-[color:var(--cas-ink-dim)]">
+              Total{" "}
+              <span className="cas-readout">
+                {result.sum} / {result.totalPossible}
+              </span>
+              {anyScored && (
+                <>
+                  {" "}
+                  · {result.percentage.toFixed(1)}% ·{" "}
+                  <span className="cas-readout grade">
+                    {result.grade} (GPA {result.gpa})
+                  </span>
+                </>
+              )}
+            </p>
             {rubric.criteria.map((c) => (
               <input key={c.id} type="hidden" name={`rubric_${c.id}`} value={scores[c.id] ?? ""} />
             ))}

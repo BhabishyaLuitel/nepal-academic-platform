@@ -10,9 +10,9 @@ export function SavedBanner({ message = "Saved" }: { message?: string }) {
   return (
     <div
       role="status"
-      className="mb-4 flex items-center gap-2 rounded-md border border-brand-green bg-brand-lime/20 px-4 py-3 text-base font-medium text-brand-green-dark"
+      className="mt-6 flex items-center gap-3 rounded-lg bg-[color:var(--cas-accent-soft)] px-4 py-3 text-base font-medium text-[color:var(--cas-accent-dark)]"
     >
-      <CheckCircle2 size={20} aria-hidden="true" />
+      <CheckCircle2 size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
       {message}
     </div>
   );

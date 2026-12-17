@@ -18,11 +18,11 @@ export function LedgerPhotoPanel({
   const [error, formAction, isPending] = useActionState(uploadLedgerPhoto, undefined);
 
   return (
-    <div className="cas-card p-4">
-      <p className="cas-label mb-2">Paper ledger photo</p>
-      <p className="mb-3 text-xs text-[color:var(--cas-ink-dim)]">
+    <div className="cas-card self-start p-4">
+      <h3 className="text-base font-medium">Paper ledger photo</h3>
+      <p className="mt-1 mb-4 text-sm text-[color:var(--cas-ink-dim)]">
         Photograph the filled-in paper ledger page for this student and unit. Scores read
-        from it are filled into the form on the left for you to check and save — nothing
+        from it are filled into the form for you to check and save — nothing
         is saved without your review.
       </p>
 
@@ -31,7 +31,7 @@ export function LedgerPhotoPanel({
         <img
           src={photoDataUrl}
           alt="Uploaded paper ledger page"
-          className="mb-3 w-full rounded-lg border border-[color:var(--cas-border)]"
+          className="mb-4 w-full rounded-lg border border-[color:var(--cas-border)]"
         />
       )}
 
@@ -39,17 +39,17 @@ export function LedgerPhotoPanel({
         <input type="hidden" name="assignmentId" value={assignmentId} />
         <input type="hidden" name="unitId" value={unitId} />
         <input type="hidden" name="studentId" value={studentId} />
-        <input type="file" name="photo" accept="image/*" capture="environment" required className="cas-text" />
+        <input type="file" name="photo" aria-label="Photo of the paper ledger page" accept="image/*" capture="environment" required className="cas-text" />
         <button
           type="submit"
           disabled={isPending}
-          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand-green px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-green-dark disabled:opacity-60"
+          className="btn btn-secondary mt-2 w-full"
         >
-          <Camera size={16} aria-hidden="true" />
-          {isPending ? "Reading photo..." : photoDataUrl ? "Replace & re-scan" : "Upload & auto-fill"}
+          <Camera size={18} strokeWidth={1.5} aria-hidden="true" />
+          {isPending ? "Reading photo..." : photoDataUrl ? "Replace and read again" : "Upload and fill in"}
         </button>
         {error && (
-          <p className="mt-2 text-sm text-red-600" role="alert">
+          <p className="mt-2 text-sm text-[color:var(--cas-error)]" role="alert">
             {error}
           </p>
         )}

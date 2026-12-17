@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { CasMasthead } from "@/components/assessment/cas-masthead";
+import { TapRow } from "@/components/ui/tap-row";
 
 export default async function ReportCardHomePage() {
   const session = await auth();
@@ -26,25 +26,20 @@ export default async function ReportCardHomePage() {
   return (
     <div className="cas-theme">
       <CasMasthead
-        eyebrow="Report Cards"
-        title="Report Card"
-        subtitle="Select a class to view auto-calculated GPA, WGPA, and Percentage per student."
+        title="Report cards"
+        subtitle="Choose a class. GPA, WGPA and percentage are worked out for you."
       />
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-3 md:grid-cols-2">
         {sections.map((section) => (
-          <Link
+          <TapRow
             key={section.id}
             href={`/teacher/report-card/${section.id}`}
-            className="cas-card p-4 hover:border-[color:var(--cas-accent)]"
-          >
-            <p className="font-medium text-[color:var(--cas-ink)]">
-              {section.gradeName} - {section.sectionName}
-            </p>
-          </Link>
+            title={`${section.gradeName} ${section.sectionName}`}
+          />
         ))}
         {sections.length === 0 && (
-          <p className="text-sm text-[color:var(--cas-ink-faint)]">
+          <p className="cas-notice">
             No classes assigned yet. Ask your school admin to assign you a subject and class.
           </p>
         )}

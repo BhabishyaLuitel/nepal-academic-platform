@@ -1,33 +1,36 @@
+/** The heading of every page: what this is, and one line on what to do here. */
 export function CasMasthead({
   eyebrow,
   title,
   subtitle,
   identity,
+  actions,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-  /** School/Class/Section/Subject/Student/Roll-style fields, shown as a
-   * read-only panel below the title — matches the reference ledger's
-   * identity block. Values come from real records, so they're display-only
-   * rather than editable inputs. */
+  /** Class / roll number style facts, read from real records. */
   identity?: { label: string; value: string }[];
+  actions?: React.ReactNode;
 }) {
   return (
-    <div className="cas-masthead">
-      <p className="cas-eyebrow">{eyebrow}</p>
-      <h1 className="cas-title">{title}</h1>
-      {subtitle && <p className="cas-subtitle">{subtitle}</p>}
-      {identity && identity.length > 0 && (
-        <div className="cas-identity">
-          {identity.map((f) => (
-            <div key={f.label} className="cas-identity-field">
-              <label>{f.label}</label>
-              <div className="value">{f.value}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <header className="flex flex-col items-start justify-between gap-4 md:flex-row">
+      <div className="min-w-0">
+        {eyebrow && <p className="cas-eyebrow">{eyebrow}</p>}
+        <h1 className="cas-title">{title}</h1>
+        {subtitle && <p className="cas-subtitle">{subtitle}</p>}
+        {identity && identity.length > 0 && (
+          <dl className="cas-identity">
+            {identity.map((f) => (
+              <div key={f.label} className="flex gap-2">
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+    </header>
   );
 }

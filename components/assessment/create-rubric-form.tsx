@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { ACHIEVEMENT_LEVELS } from "@/lib/grading";
 import { PendingButton } from "@/components/ui/pending-button";
 
 type CriterionDraft = { key: number; name: string; level4: string; level3: string; level2: string; level1: string };
+
+const levelName = (level: number) => `${level} ${ACHIEVEMENT_LEVELS.find((l) => l.level === level)!.label}`;
 
 let nextKey = 0;
 function emptyCriterion(): CriterionDraft {
@@ -29,29 +32,29 @@ export function CreateRubricForm({
   }
 
   return (
-    <form action={action} className="cas-card space-y-5 p-6">
+    <form action={action} className="cas-card space-y-6 p-4 md:p-6">
       {Object.entries(hiddenFields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
 
       <div>
-        <label className="cas-label mb-1 block">Rubric title</label>
-        <input name="title" required className="cas-text" placeholder="e.g. Local Heritage Exploration" />
+        <label htmlFor="rubric-title" className="mb-1 block text-[15px] font-medium">Title</label>
+        <input id="rubric-title" name="title" required className="cas-text" placeholder="Local heritage exploration" />
       </div>
       <div>
-        <label className="cas-label mb-1 block">Description</label>
+        <label htmlFor="rubric-description" className="mb-1 block text-[15px] font-medium">What it assesses</label>
         <input
+          id="rubric-description"
           name="description"
           required
           className="cas-text"
-          placeholder="What this rubric is assessing"
         />
       </div>
 
       <div className="space-y-4">
-        <p className="cas-label">Criteria (each scored 4 · Excellent down to 1 · Needs work)</p>
+        <p className="text-[15px] font-medium">Criteria, each marked from 4 down to 1</p>
         {criteria.map((c, i) => (
-          <div key={c.key} className="cas-card space-y-2 p-4">
+          <div key={c.key} className="space-y-2 rounded-lg border border-[color:var(--cas-border-strong)] p-4">
             <div className="flex items-center gap-2">
               <input
                 name="criterionName"
@@ -65,10 +68,10 @@ export function CreateRubricForm({
                 <button
                   type="button"
                   onClick={() => setCriteria((prev) => prev.filter((x) => x.key !== c.key))}
-                  className="p-1.5 text-[color:var(--cas-ink-faint)] hover:text-red-600"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[color:var(--cas-ink-dim)] hover:text-[color:var(--cas-error)]"
                   aria-label="Remove criterion"
                 >
-                  <Trash2 size={16} aria-hidden="true" />
+                  <Trash2 size={18} strokeWidth={1.5} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -79,7 +82,8 @@ export function CreateRubricForm({
                 value={c.level4}
                 onChange={(e) => updateCriterion(c.key, "level4", e.target.value)}
                 className="cas-text"
-                placeholder="4 · Excellent description"
+                placeholder={levelName(4)}
+                aria-label={`${levelName(4)}, criterion ${i + 1}`}
               />
               <input
                 name="criterionLevel3"
@@ -87,7 +91,8 @@ export function CreateRubricForm({
                 value={c.level3}
                 onChange={(e) => updateCriterion(c.key, "level3", e.target.value)}
                 className="cas-text"
-                placeholder="3 · Good description"
+                placeholder={levelName(3)}
+                aria-label={`${levelName(3)}, criterion ${i + 1}`}
               />
               <input
                 name="criterionLevel2"
@@ -95,7 +100,8 @@ export function CreateRubricForm({
                 value={c.level2}
                 onChange={(e) => updateCriterion(c.key, "level2", e.target.value)}
                 className="cas-text"
-                placeholder="2 · Basic description"
+                placeholder={levelName(2)}
+                aria-label={`${levelName(2)}, criterion ${i + 1}`}
               />
               <input
                 name="criterionLevel1"
@@ -103,7 +109,8 @@ export function CreateRubricForm({
                 value={c.level1}
                 onChange={(e) => updateCriterion(c.key, "level1", e.target.value)}
                 className="cas-text"
-                placeholder="1 · Needs work description"
+                placeholder={levelName(1)}
+                aria-label={`${levelName(1)}, criterion ${i + 1}`}
               />
             </div>
           </div>
@@ -111,9 +118,9 @@ export function CreateRubricForm({
         <button
           type="button"
           onClick={() => setCriteria((prev) => [...prev, emptyCriterion()])}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--cas-accent)]"
+          className="btn btn-secondary"
         >
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
           Add criterion
         </button>
       </div>

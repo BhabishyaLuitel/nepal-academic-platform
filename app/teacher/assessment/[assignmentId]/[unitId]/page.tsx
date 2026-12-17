@@ -4,9 +4,10 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeUnitResult } from "@/lib/grading";
 import { PendingButton } from "@/components/ui/pending-button";
-import { ScoreSelect } from "@/components/ui/score-select";
+import { MarkBoxes } from "@/components/ui/mark-boxes";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { SavedBanner } from "@/components/ui/saved-banner";
+import { CasGuide } from "@/components/assessment/cas-guide";
 import { CasMasthead } from "@/components/assessment/cas-masthead";
 import { saveRegularScores } from "./actions";
 
@@ -49,13 +50,14 @@ export default async function UnitAssessmentPage(
   });
   const scoreByKey = new Map(scores.map((s) => [`${s.studentId}__${s.learningAchievementId}`, s]));
 
+  const markedCount = new Set(scores.filter((s) => s.regularScore != null).map((s) => s.studentId)).size;
   const className = `${assignment.grade.name} ${assignment.section.name}`;
 
   return (
     <div className="cas-theme">
       <Breadcrumbs
         items={[
-          { label: "Assessment", href: "/teacher/assessment" },
+          { label: "Marks", href: "/teacher/assessment" },
           {
             label: `${assignment.subject.name} — ${className}`,
             href: `/teacher/assessment/${assignmentId}`,
@@ -64,167 +66,110 @@ export default async function UnitAssessmentPage(
         ]}
       />
       <CasMasthead
-        eyebrow="Continuous Assessment"
         title={unit.title}
-        subtitle={`${assignment.subject.name} — ${className}. Set a score for each student, then save. Open a student for remedial scores and remarks.`}
+        subtitle="Tap a mark from 1 to 4 for each skill, then save."
+        actions={
+          <>
+            <CasGuide />
+            <Link href={`/teacher/assessment/${assignmentId}/${unitId}/rubrics`} className="btn btn-secondary">
+              Rubrics for this unit
+            </Link>
+          </>
+        }
       />
-      <div className="mt-4">
-        <Link href={`/teacher/assessment/${assignmentId}/${unitId}/rubrics`} className="cas-card inline-block px-3 py-2 text-sm font-medium text-[color:var(--cas-accent)]">
-          Custom rubrics for this unit
-        </Link>
-      </div>
-      {saved && (
-        <div className="mt-6">
-          <SavedBanner message="Scores saved" />
-        </div>
-      )}
+      {saved && <SavedBanner message="Marks saved" />}
 
-      <form action={saveRegularScores}>
-        <input type="hidden" name="assignmentId" value={assignmentId} />
-        <input type="hidden" name="unitId" value={unitId} />
+      {students.length === 0 ? (
+        <p className="cas-notice mt-6">No students in this class yet.</p>
+      ) : (
+        <form action={saveRegularScores} className="mt-6">
+          <input type="hidden" name="assignmentId" value={assignmentId} />
+          <input type="hidden" name="unitId" value={unitId} />
 
-        {/* Table layout: comfortable on tablet/desktop where there's room for columns. */}
-        <div className="cas-card mt-6 hidden overflow-x-auto md:block">
-          <table className="cas-table w-full text-left text-sm">
-            <thead>
-              <tr>
-                <th className="px-3 py-2">Roll</th>
-                <th className="px-3 py-2">Name</th>
-                {achievements.map((a) => (
-                  <th key={a.id} className="px-3 py-2" title={a.description}>
-                    {a.skillArea.name}
-                  </th>
-                ))}
-                <th className="px-3 py-2">Result</th>
-                <th className="px-3 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((student) => {
-                const studentScores = achievements.map(
-                  (a) => scoreByKey.get(`${student.id}__${a.id}`) ?? null,
-                );
-                const result = computeUnitResult(
-                  studentScores.map((s) => ({
-                    regularScore: s?.regularScore ?? null,
-                    remedialScore: s?.remedialScore ?? null,
-                  })),
-                );
-                const hasAnyScore = studentScores.some((s) => s?.regularScore != null);
-
-                return (
-                  <tr key={student.id}>
-                    <td className="px-3 py-2 text-[color:var(--cas-ink-faint)]">{student.rollNumber}</td>
-                    <td className="px-3 py-2 text-[color:var(--cas-ink)]">{student.name}</td>
-                    {achievements.map((a, i) => {
-                      const existing = studentScores[i];
-                      return (
-                        <td key={a.id} className="px-2 py-2">
-                          <ScoreSelect
-                            name={`score_${student.id}__${a.id}`}
-                            defaultValue={existing?.regularScore}
-                          />
-                        </td>
-                      );
-                    })}
-                    <td className="px-3 py-2 text-[color:var(--cas-ink-dim)]">
-                      {hasAnyScore ? `${result.percentage.toFixed(0)}% (${result.grade})` : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      <Link
-                        href={`/teacher/assessment/${assignmentId}/${unitId}/${student.id}`}
-                        className="text-[color:var(--cas-accent)] hover:underline"
-                      >
-                        Details
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-              {students.length === 0 && (
+          {/* On a phone every row becomes a student block with the skills stacked,
+              so nothing has to be scrolled sideways (see .cas-stack). */}
+          <div className="cas-card md:overflow-x-auto">
+            <table className="cas-table cas-stack">
+              <thead>
                 <tr>
-                  <td
-                    colSpan={achievements.length + 4}
-                    className="px-3 py-6 text-center text-[color:var(--cas-ink-faint)]"
-                  >
-                    No students in this class yet.
-                  </td>
+                  <th>Student</th>
+                  {achievements.map((a) => (
+                    <th key={a.id} title={a.description}>
+                      {a.skillArea.name}
+                    </th>
+                  ))}
+                  <th>Result</th>
+                  <th />
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {students.map((student) => {
+                  const studentScores = achievements.map(
+                    (a) => scoreByKey.get(`${student.id}__${a.id}`) ?? null,
+                  );
+                  const result = computeUnitResult(
+                    studentScores.map((s) => ({
+                      regularScore: s?.regularScore ?? null,
+                      remedialScore: s?.remedialScore ?? null,
+                    })),
+                  );
+                  const hasAnyScore = studentScores.some((s) => s?.regularScore != null);
 
-        {/* Card layout: one student at a time, skill areas stacked — no horizontal
-            scrolling, which is easy to miss on a phone if you don't already know
-            a table can scroll sideways. */}
-        <div className="mt-6 space-y-4 md:hidden">
-          {students.map((student) => {
-            const studentScores = achievements.map(
-              (a) => scoreByKey.get(`${student.id}__${a.id}`) ?? null,
-            );
-            const result = computeUnitResult(
-              studentScores.map((s) => ({
-                regularScore: s?.regularScore ?? null,
-                remedialScore: s?.remedialScore ?? null,
-              })),
-            );
-            const hasAnyScore = studentScores.some((s) => s?.regularScore != null);
-
-            return (
-              <div key={student.id} className="cas-card p-4">
-                <div className="flex items-center justify-between">
-                  <p className="font-medium text-[color:var(--cas-ink)]">
-                    {student.rollNumber}. {student.name}
-                  </p>
-                  <Link
-                    href={`/teacher/assessment/${assignmentId}/${unitId}/${student.id}`}
-                    className="text-sm text-[color:var(--cas-accent)] hover:underline"
-                  >
-                    Details
-                  </Link>
-                </div>
-                <p className="mt-1 text-sm text-[color:var(--cas-ink-dim)]">
-                  Result: {hasAnyScore ? `${result.percentage.toFixed(0)}% (${result.grade})` : "Not scored yet"}
-                </p>
-                <div className="mt-3 space-y-3">
-                  {achievements.map((a, i) => {
-                    const existing = studentScores[i];
-                    return (
-                      <div key={a.id}>
-                        <p className="cas-label">{a.skillArea.name}</p>
-                        <div className="mt-1 max-w-[120px]">
-                          {/* Distinct name from the desktop table's version of this same
-                              cell below md: — both render in the DOM at once (CSS only
-                              toggles visibility), and duplicate-name form fields would let
-                              whichever one renders first in the DOM silently win over the
-                              one the user actually used. saveRegularScores() reconciles
-                              the two field names. */}
-                          <ScoreSelect
-                            name={`score_${student.id}__${a.id}__m`}
-                            defaultValue={existing?.regularScore}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-          {students.length === 0 && (
-            <p className="cas-card p-6 text-center text-[color:var(--cas-ink-faint)]">
-              No students in this class yet.
-            </p>
-          )}
-        </div>
-
-        {students.length > 0 && (
-          <div className="mt-4">
-            <PendingButton pendingLabel="Saving...">Save scores</PendingButton>
+                  return (
+                    <tr key={student.id}>
+                      <td className="text-base font-medium">
+                        <span className="mr-2 font-normal text-[color:var(--cas-ink-faint)]">
+                          {student.rollNumber}
+                        </span>
+                        {student.name}
+                      </td>
+                      {achievements.map((a, i) => {
+                        const existing = studentScores[i];
+                        return (
+                          <td key={a.id} data-label={a.skillArea.name} className="wide">
+                            <MarkBoxes
+                              // A new key after saving makes the boxes pick up the stored mark.
+                              key={existing?.updatedAt.getTime() ?? "new"}
+                              name={`score_${student.id}__${a.id}`}
+                              defaultValue={existing?.regularScore}
+                              label={`${a.skillArea.name}, ${student.name}`}
+                              keepSaved
+                            />
+                          </td>
+                        );
+                      })}
+                      <td data-label="Result">
+                        {hasAnyScore ? (
+                          <span className="font-medium">
+                            {result.percentage.toFixed(0)}% ({result.grade})
+                          </span>
+                        ) : (
+                          <span className="text-[color:var(--cas-ink-faint)]">Not marked yet</span>
+                        )}
+                      </td>
+                      <td>
+                        <Link
+                          href={`/teacher/assessment/${assignmentId}/${unitId}/${student.id}`}
+                          className="text-link inline-flex min-h-11 items-center"
+                        >
+                          Full record
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        )}
-      </form>
+
+          <div className="save-bar">
+            <span>
+              {markedCount} of {students.length} students marked
+            </span>
+            <PendingButton pendingLabel="Saving...">Save marks</PendingButton>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

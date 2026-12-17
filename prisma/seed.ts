@@ -2,6 +2,8 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../app/generated/prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
+import type { RubricDef } from "./computer/generic-rubrics.ts";
+import { seedComputer } from "./computer/seed-computer.ts";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -78,405 +80,6 @@ async function seedCurriculum() {
   return { grade5, mathematics, fractions };
 }
 
-const SKILL_AREAS = [
-  "Understanding",
-  "Listening & Following Instructions",
-  "Practical Skill",
-  "Vocabulary",
-  "Safety & Responsible Use",
-];
-
-const COMPUTER_UNITS: Record<number, { title: string; rows: string[][] }[]> = {
-  3: [
-    {
-      title: "Getting to Know the Computer",
-      rows: [
-        ["To identify what a computer is and its uses"],
-        ["To turn the computer on/off following the teacher's spoken instruction"],
-        ["To hold and use the mouse and keyboard normally"],
-        ["To recognize and use words like monitor, CPU, mouse, keyboard"],
-        ["To follow basic precautions while using the computer"],
-      ],
-    },
-    {
-      title: "Parts of the Computer",
-      rows: [
-        ["To identify the main parts of a computer and their functions"],
-        ["To point out the parts named by the teacher after listening"],
-        ["To touch and show the parts on a real computer"],
-        ["To use words like hardware, software, screen"],
-        ["To use the parts carefully without damaging them"],
-      ],
-    },
-    {
-      title: "Keyboard and Typing",
-      rows: [
-        ["To understand the layout of letters, numbers, and symbols on the keyboard"],
-        ["To type a word after listening to it being spoken"],
-        ["To type one's own name and simple words"],
-        ["To recognize words like spacebar, enter, shift, backspace"],
-        ["To use the keyboard gently with clean hands"],
-      ],
-    },
-    {
-      title: "Paint — Colours and Drawing",
-      rows: [
-        ["To open the Paint program and recognize its tools"],
-        ["To choose shapes and colours as instructed"],
-        ["To draw a simple picture and fill it with colour using the mouse"],
-        ["To use words like brush, eraser, fill, canvas"],
-        ["To safely save the picture one has made"],
-      ],
-    },
-    {
-      title: "Caring for the Computer",
-      rows: [
-        ["To understand why the computer needs to be cared for"],
-        ["To listen to and follow computer lab rules"],
-        ["To keep the computer and its surroundings clean"],
-        ["To use words like lab, rules, maintenance"],
-        ["To use the computer carefully, keeping water and food away"],
-      ],
-    },
-  ],
-  4: [
-    {
-      title: "Types of Computers",
-      rows: [
-        ["To identify types of computers such as desktop and laptop"],
-        ["To identify the correct type of computer after listening to a description"],
-        ["To sort different devices into groups"],
-        ["To use words like laptop, tablet, smartphone"],
-        ["To handle devices carefully, not as toys"],
-      ],
-    },
-    {
-      title: "Windows, Files & Folders",
-      rows: [
-        ["To understand the meaning of desktop, icon, file, and folder"],
-        ["To create a new folder as instructed"],
-        ["To open, close, and move a file from one place to another"],
-        ["To use words like folder, file, icon, desktop"],
-        ["To not delete others' files without permission"],
-      ],
-    },
-    {
-      title: "MS Paint Tools in Detail",
-      rows: [
-        ["To understand the use of various Paint tools"],
-        ["To add shapes, lines, and text as instructed"],
-        ["To create a creative picture using the tools appropriately"],
-        ["To use words like select, copy, paste, undo"],
-        ["To save the file with a proper name once work is complete"],
-      ],
-    },
-    {
-      title: "Introduction to MS Word",
-      rows: [
-        ["To understand what the Word program is used for"],
-        ["To type a sentence after listening to it"],
-        ["To format text by making it bigger, bold, or coloured"],
-        ["To use words like font, bold, italic"],
-        ["To develop the habit of saving typed work regularly"],
-      ],
-    },
-    {
-      title: "What is the Internet?",
-      rows: [
-        ["To understand what the Internet is and what it does"],
-        ["To open a specified website with the teacher's help"],
-        ["To open a browser and perform a simple search"],
-        ["To use words like website, browser, Internet"],
-        ["To use the Internet only in the presence of a teacher or guardian"],
-      ],
-    },
-  ],
-  5: [
-    {
-      title: "Computer & Internet in Daily Life",
-      rows: [
-        ["To identify where computers and the Internet are used in daily life"],
-        ["To distinguish correct/incorrect use after hearing examples"],
-        ["To connect learned tools and programs with everyday examples"],
-        ["To use words like online, offline, digital"],
-        ["To use the computer/Internet only within a set time schedule"],
-      ],
-    },
-    {
-      title: "Working in MS Word",
-      rows: [
-        ["To understand how to arrange paragraphs and pages"],
-        ["To add a title and subtitle as instructed"],
-        ["To type and format a short paragraph and save it"],
-        ["To use words like page setup, alignment, save as"],
-        ["To safely store one's work under a correct name and location"],
-      ],
-    },
-    {
-      title: "Introduction to MS PowerPoint",
-      rows: [
-        ["To understand what a presentation is"],
-        ["To add a new slide as instructed"],
-        ["To create a simple slide with text and a picture"],
-        ["To use words like slide, template, transition"],
-        ["To develop the habit of giving credit when using a classmate's work"],
-      ],
-    },
-    {
-      title: "Email and Communication",
-      rows: [
-        ["To understand what email is and why it is used"],
-        ["To read a sample email with the teacher's help"],
-        ["To practice writing a simple email with the teacher's help"],
-        ["To use words like inbox, send, attachment"],
-        ["To understand not to open emails from unknown addresses"],
-      ],
-    },
-    {
-      title: "Digital Safety & Ethics",
-      rows: [
-        ["To understand why personal information should be kept safe"],
-        ["To distinguish safe/unsafe behaviour after hearing examples"],
-        ["To immediately inform a teacher or guardian if a problem occurs"],
-        ["To use words like password, privacy, cyber"],
-        ["To become a responsible digital citizen by behaving well towards others"],
-      ],
-    },
-  ],
-};
-
-async function seedComputerCas(
-  schoolId: string,
-  academicYearId: string,
-  teacherId: string,
-  gradeByOrder: Record<number, { id: string; name: string }>,
-  sectionByGradeOrder: Record<number, string>,
-) {
-  const computerSchoolSubject = await prisma.subject.upsert({
-    where: { schoolId_name: { schoolId, name: "Computer" } },
-    update: {},
-    create: { schoolId, name: "Computer", code: "COMP" },
-  });
-
-  for (const gradeOrder of [3, 4, 5]) {
-    const curriculumGrade = await prisma.curriculumGrade.upsert({
-      where: { name: `Grade ${gradeOrder}` },
-      update: {},
-      create: { name: `Grade ${gradeOrder}` },
-    });
-
-    const curriculumSubject = await prisma.curriculumSubject.upsert({
-      where: { curriculumGradeId_name: { curriculumGradeId: curriculumGrade.id, name: "Computer" } },
-      update: {},
-      create: { curriculumGradeId: curriculumGrade.id, name: "Computer" },
-    });
-
-    const skillAreas = await Promise.all(
-      SKILL_AREAS.map((name, index) =>
-        prisma.skillArea.upsert({
-          where: { curriculumSubjectId_order: { curriculumSubjectId: curriculumSubject.id, order: index + 1 } },
-          update: { name },
-          create: { curriculumSubjectId: curriculumSubject.id, name, order: index + 1 },
-        }),
-      ),
-    );
-
-    const units = COMPUTER_UNITS[gradeOrder];
-    for (const [unitIndex, unit] of units.entries()) {
-      const curriculumUnit = await prisma.curriculumUnit.upsert({
-        where: { curriculumSubjectId_order: { curriculumSubjectId: curriculumSubject.id, order: unitIndex + 1 } },
-        update: { title: unit.title },
-        create: { curriculumSubjectId: curriculumSubject.id, title: unit.title, order: unitIndex + 1 },
-      });
-
-      for (const [skillIndex, skillArea] of skillAreas.entries()) {
-        await prisma.learningAchievement.upsert({
-          where: { curriculumUnitId_skillAreaId: { curriculumUnitId: curriculumUnit.id, skillAreaId: skillArea.id } },
-          update: { description: unit.rows[skillIndex][0] },
-          create: {
-            curriculumUnitId: curriculumUnit.id,
-            skillAreaId: skillArea.id,
-            description: unit.rows[skillIndex][0],
-          },
-        });
-      }
-    }
-
-    const grade = gradeByOrder[gradeOrder];
-    const sectionId = sectionByGradeOrder[gradeOrder];
-    await prisma.teacherAssignment.upsert({
-      where: {
-        teacherId_subjectId_gradeId_sectionId_academicYearId: {
-          teacherId,
-          subjectId: computerSchoolSubject.id,
-          gradeId: grade.id,
-          sectionId,
-          academicYearId,
-        },
-      },
-      update: {},
-      create: {
-        teacherId,
-        subjectId: computerSchoolSubject.id,
-        gradeId: grade.id,
-        sectionId,
-        academicYearId,
-      },
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Computer-subject rubrics (Classroom & Lab Participation, Oral Task, Written
-// Task, Project & Practical Work) — adapted from the school's physical
-// rubrics booklet to a computer-lab context. First draft for the school to
-// review, same as the CAS unit content above.
-// ---------------------------------------------------------------------------
-
-type RubricDef = {
-  title: string;
-  description: string;
-  criteria: { name: string; level4: string; level3: string; level2: string; level1: string }[];
-};
-
-const COMPUTER_RUBRICS: RubricDef[] = [
-  {
-    title: "Classroom & Lab Participation Rubric",
-    description: "How the student takes part in computer lessons and lab sessions.",
-    criteria: [
-      {
-        name: "Discussion & Q&A",
-        level4: "Actively joins discussions and asks thoughtful questions every lesson.",
-        level3: "Joins discussions and asks questions most lessons.",
-        level2: "Joins discussions only when prompted by the teacher.",
-        level1: "Rarely joins discussions or asks questions.",
-      },
-      {
-        name: "Lab readiness",
-        level4: "Always arrives with materials ready and starts tasks promptly.",
-        level3: "Usually arrives ready and starts with little delay.",
-        level2: "Needs reminders to get ready for lab work.",
-        level1: "Frequently unprepared for lab sessions.",
-      },
-      {
-        name: "Listening & turn-taking",
-        level4: "Listens attentively and always waits for their turn to speak.",
-        level3: "Listens well and mostly waits for their turn.",
-        level2: "Sometimes interrupts or loses focus.",
-        level1: "Rarely listens or waits for their turn.",
-      },
-      {
-        name: "Pair & group work",
-        level4: "Works cooperatively and helps peers complete tasks.",
-        level3: "Works cooperatively with peers most of the time.",
-        level2: "Works with peers only with teacher support.",
-        level1: "Struggles to work cooperatively with peers.",
-      },
-    ],
-  },
-  {
-    title: "Oral Task Rubric",
-    description: "How the student explains computer concepts and tasks aloud.",
-    criteria: [
-      {
-        name: "Subject knowledge",
-        level4: "Explains concepts accurately and in detail.",
-        level3: "Explains concepts accurately with minor gaps.",
-        level2: "Shows partial understanding of concepts.",
-        level1: "Shows little understanding of concepts.",
-      },
-      {
-        name: "Explaining steps",
-        level4: "Describes steps clearly and in the correct order.",
-        level3: "Describes steps clearly with minor ordering errors.",
-        level2: "Describes steps with some confusion.",
-        level1: "Cannot describe the steps involved.",
-      },
-      {
-        name: "Confidence & body language",
-        level4: "Speaks confidently with clear voice and posture.",
-        level3: "Speaks fairly confidently most of the time.",
-        level2: "Speaks hesitantly, needs encouragement.",
-        level1: "Very hesitant or unwilling to speak.",
-      },
-      {
-        name: "Listening & responding",
-        level4: "Responds accurately to questions asked.",
-        level3: "Responds appropriately to most questions.",
-        level2: "Responds with some prompting.",
-        level1: "Struggles to respond to questions.",
-      },
-    ],
-  },
-  {
-    title: "Written Task Rubric",
-    description: "How the student completes written computer-subject work.",
-    criteria: [
-      {
-        name: "Content accuracy",
-        level4: "All information given is accurate and complete.",
-        level3: "Most information given is accurate.",
-        level2: "Some information given is accurate.",
-        level1: "Little of the information given is accurate.",
-      },
-      {
-        name: "Terminology use",
-        level4: "Uses correct computer terms consistently.",
-        level3: "Uses correct computer terms most of the time.",
-        level2: "Uses some correct computer terms.",
-        level1: "Rarely uses correct computer terms.",
-      },
-      {
-        name: "Presentation",
-        level4: "Work is neat, organized, and easy to follow.",
-        level3: "Work is mostly neat and organized.",
-        level2: "Work is somewhat neat and organized.",
-        level1: "Work is untidy and hard to follow.",
-      },
-      {
-        name: "Timeliness",
-        level4: "Always completes and submits work on time.",
-        level3: "Usually completes and submits work on time.",
-        level2: "Sometimes submits work late.",
-        level1: "Rarely submits work on time.",
-      },
-    ],
-  },
-  {
-    title: "Project & Practical Work Rubric",
-    description: "How the student plans and carries out hands-on computer projects.",
-    criteria: [
-      {
-        name: "Planning",
-        level4: "Plans the project clearly before starting work.",
-        level3: "Plans the project with minor gaps.",
-        level2: "Starts with only a basic plan.",
-        level1: "Starts without any clear plan.",
-      },
-      {
-        name: "Execution on computer",
-        level4: "Operates the computer accurately and independently.",
-        level3: "Operates the computer accurately with occasional help.",
-        level2: "Operates the computer with regular help.",
-        level1: "Needs constant help to operate the computer.",
-      },
-      {
-        name: "Output quality",
-        level4: "Finished output meets all task requirements.",
-        level3: "Finished output meets most task requirements.",
-        level2: "Finished output meets some task requirements.",
-        level1: "Finished output meets few task requirements.",
-      },
-      {
-        name: "Timeliness",
-        level4: "Completes the project within the given time.",
-        level3: "Completes the project with a small extension.",
-        level2: "Completes the project with a large extension.",
-        level1: "Does not complete the project.",
-      },
-    ],
-  },
-];
 
 // The 4 core rubrics as they actually appear in the school's rubrics booklet
 // (not customized to any one subject) - "Possible Methods and Tools for
@@ -1836,14 +1439,21 @@ async function seedSchool() {
     },
   });
 
+  // The current session is 2083 B.S. (Apr 2026 – Apr 2027). Earlier seeds
+  // mislabelled it "2082/83 B.S." with last year's dates; fix that row in
+  // place so existing assignments and scores stay attached to it.
+  await prisma.academicYear.updateMany({
+    where: { schoolId: school.id, name: "2082/83 B.S." },
+    data: { name: "2083 B.S.", startDate: new Date("2026-04-14"), endDate: new Date("2027-04-13") },
+  });
   const academicYear = await prisma.academicYear.upsert({
-    where: { schoolId_name: { schoolId: school.id, name: "2082/83 B.S." } },
+    where: { schoolId_name: { schoolId: school.id, name: "2083 B.S." } },
     update: {},
     create: {
       schoolId: school.id,
-      name: "2082/83 B.S.",
-      startDate: new Date("2025-04-14"),
-      endDate: new Date("2026-04-13"),
+      name: "2083 B.S.",
+      startDate: new Date("2026-04-14"),
+      endDate: new Date("2027-04-13"),
       isActive: true,
     },
   });
@@ -1960,8 +1570,6 @@ async function seedSchool() {
 async function main() {
   await seedCurriculum();
   const { school, academicYear, teacher, gradeByOrder, sectionByGradeOrder } = await seedSchool();
-  await seedComputerCas(school.id, academicYear.id, teacher.id, gradeByOrder, sectionByGradeOrder);
-  await seedRubricsForSubject("Computer", [3, 4, 5], COMPUTER_RUBRICS);
   await seedRubricsForSubject("Nepali", [1, 2, 3, 4, 5], GENERIC_RUBRICS_NP);
   await seedRubricsForSubject("English", [1, 2, 3, 4, 5], GENERIC_RUBRICS_EN);
   await seedRubricsForSubject("Mathematics", [1, 2, 3, 4, 5], GENERIC_RUBRICS_EN);
@@ -1970,6 +1578,9 @@ async function main() {
   await seedRubricsForSubject("Health, Physical and Creative Arts", [4, 5], GENERIC_RUBRICS_EN);
   await seedRubricsForSubject("Hamro Serofero", [1, 2, 3], GENERIC_RUBRICS_NP);
   await seedAllSubjectsCas(school.id, academicYear.id, teacher.id, gradeByOrder, sectionByGradeOrder);
+  // Computer, Grades 3–7: curriculum, CAS register, rubrics, 2083 calendar and
+  // the dated year plan with lesson plans (see prisma/computer/).
+  await seedComputer(prisma);
   console.log("Seed complete.");
   console.log("  Admin login:   admin@springdale.edu.np / Admin@123");
   console.log("  Teacher login: teacher@springdale.edu.np / Teacher@123");

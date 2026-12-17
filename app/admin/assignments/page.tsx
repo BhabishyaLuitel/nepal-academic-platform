@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { CasMasthead } from "@/components/assessment/cas-masthead";
 import { Field, Select, SubmitButton } from "@/components/ui/form";
 import { createAssignment } from "./actions";
 
@@ -27,7 +28,7 @@ export default async function AssignmentsPage() {
   const classOptions = grades.flatMap((grade) =>
     grade.sections.map((section) => ({
       value: `${grade.id}:${section.id}`,
-      label: `${grade.name} - ${section.name}`,
+      label: `${grade.name} ${section.name}`,
     })),
   );
 
@@ -36,32 +37,33 @@ export default async function AssignmentsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Teacher Assignments</h1>
+      <CasMasthead title="Who teaches what" subtitle="A class shows up for a teacher once you add it here." />
 
-      <div className="cas-card mt-6 overflow-hidden">
-        <table className="cas-table w-full text-left text-sm">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="cas-card overflow-hidden">
+        <table className="cas-table">
           <thead>
             <tr>
-              <th className="px-4 py-2">Teacher</th>
-              <th className="px-4 py-2">Subject</th>
-              <th className="px-4 py-2">Class</th>
-              <th className="px-4 py-2">Academic Year</th>
+              <th>Teacher</th>
+              <th>Subject</th>
+              <th>Class</th>
+              <th>Academic year</th>
             </tr>
           </thead>
           <tbody>
             {assignments.map((assignment) => (
               <tr key={assignment.id}>
-                <td className="px-4 py-2 text-[color:var(--cas-ink)]">{assignment.teacher.name}</td>
-                <td className="px-4 py-2 text-[color:var(--cas-ink)]">{assignment.subject.name}</td>
-                <td className="px-4 py-2 text-[color:var(--cas-ink)]">
-                  {assignment.grade.name} - {assignment.section.name}
+                <td className="whitespace-nowrap">{assignment.teacher.name}</td>
+                <td>{assignment.subject.name}</td>
+                <td className="whitespace-nowrap">
+                  {assignment.grade.name} {assignment.section.name}
                 </td>
-                <td className="px-4 py-2 text-[color:var(--cas-ink-dim)]">{assignment.academicYear.name}</td>
+                <td className="text-[color:var(--cas-ink-dim)] whitespace-nowrap">{assignment.academicYear.name}</td>
               </tr>
             ))}
             {assignments.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-[color:var(--cas-ink-faint)]">
+                <td colSpan={4} className="text-[color:var(--cas-ink-dim)]">
                   No assignments yet.
                 </td>
               </tr>
@@ -70,8 +72,8 @@ export default async function AssignmentsPage() {
         </table>
       </div>
 
-      <div className="cas-card mt-8 max-w-md p-6">
-        <h2 className="font-medium text-[color:var(--cas-ink)]">Assign teacher</h2>
+      <div className="cas-card p-5">
+        <h2 className="text-lg font-medium">Give a teacher a class</h2>
         {canCreate ? (
           <form action={createAssignment} className="mt-4 space-y-4">
             <Field label="Teacher">
@@ -122,14 +124,15 @@ export default async function AssignmentsPage() {
                 ))}
               </Select>
             </Field>
-            <SubmitButton icon={Check}>Assign</SubmitButton>
+            <SubmitButton icon={Check}>Give this class</SubmitButton>
           </form>
         ) : (
-          <p className="mt-4 text-sm text-slate-500">
-            Add at least one academic year, grade with a section, subject, and teacher before
-            creating assignments.
+          <p className="mt-2 text-[15px] text-[color:var(--cas-ink-dim)]">
+            Add at least one academic year, grade with a section, subject and teacher
+            first.
           </p>
         )}
+      </div>
       </div>
     </div>
   );

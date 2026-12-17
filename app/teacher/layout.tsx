@@ -2,13 +2,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LayoutGrid, BookOpen, ClipboardCheck, FileText } from "lucide-react";
 import { auth } from "@/lib/auth";
+import { NavLinks, type NavItem } from "@/components/nav-links";
 import { SignOutButton } from "@/components/sign-out-button";
 
-const navItems = [
-  { href: "/teacher", label: "My Classes", icon: LayoutGrid },
-  { href: "/teacher/curriculum", label: "Curriculum", icon: BookOpen },
-  { href: "/teacher/assessment", label: "Assessment", icon: ClipboardCheck },
-  { href: "/teacher/report-card", label: "Report Card", icon: FileText },
+const icon = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
+
+const navItems: NavItem[] = [
+  {
+    href: "/teacher",
+    label: "Classes",
+    icon: <LayoutGrid {...icon} />,
+    exact: true,
+    also: ["/teacher/planning", "/teacher/lesson-plans", "/teacher/exams"],
+  },
+  { href: "/teacher/assessment", label: "Marks", icon: <ClipboardCheck {...icon} /> },
+  { href: "/teacher/report-card", label: "Reports", icon: <FileText {...icon} /> },
+  { href: "/teacher/curriculum", label: "Curriculum", icon: <BookOpen {...icon} /> },
 ];
 
 export default async function TeacherLayout({
@@ -22,30 +31,33 @@ export default async function TeacherLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="h-1.5 bg-brand-navy" />
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div>
-            <p className="text-sm text-slate-500">Teacher</p>
-            <p className="text-lg font-semibold text-slate-900">{session.user.name}</p>
+    <div className="has-phone-menu min-h-screen">
+      <header className="border-b border-[color:var(--cas-border)] bg-[color:var(--cas-surface)]">
+        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-4 pl-4 pr-1 md:min-h-16 md:px-8">
+          <Link href="/teacher" className="font-heading text-lg font-medium">
+            Springdale
+          </Link>
+          <nav aria-label="Main" className="hidden gap-1 md:flex">
+            <NavLinks items={navItems} variant="bar" />
+          </nav>
+          <div className="flex min-w-0 items-center">
+            <span className="truncate text-sm text-[color:var(--cas-ink-dim)]">{session.user.name}</span>
+            <SignOutButton />
           </div>
-          <SignOutButton />
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 px-6">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex min-h-11 items-center gap-2 rounded-t-md px-3 py-2 text-base text-slate-600 hover:bg-slate-100 hover:text-brand-green"
-            >
-              <item.icon size={18} aria-hidden="true" />
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+
+      <main className="mx-auto max-w-6xl px-4 pt-4 pb-[calc(var(--menu-height)+32px)] md:px-8 md:pt-8">
+        {children}
+      </main>
+
+      {/* Phone menu: always at the thumb, always showing where you are */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[color:var(--cas-border-strong)] bg-[color:var(--cas-surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <NavLinks items={navItems} variant="bottom" />
+      </nav>
     </div>
   );
 }

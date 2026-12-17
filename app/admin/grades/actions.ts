@@ -39,3 +39,17 @@ export async function createSection(formData: FormData) {
 
   revalidatePath("/admin/grades");
 }
+
+/** Share of the subject result that comes from terminal exams (0 = CAS only). */
+export async function setExamWeight(formData: FormData) {
+  const user = await requireAdmin();
+  const gradeId = String(formData.get("gradeId") ?? "");
+  const weight = Number(formData.get("examWeight"));
+  if (!gradeId || !Number.isInteger(weight) || weight < 0 || weight > 100) return;
+
+  const grade = await prisma.grade.findFirst({ where: { id: gradeId, schoolId: user.schoolId } });
+  if (!grade) return;
+
+  await prisma.grade.update({ where: { id: gradeId }, data: { examWeight: weight } });
+  revalidatePath("/admin/grades");
+}

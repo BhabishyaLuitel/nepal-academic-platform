@@ -1,297 +1,485 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-playfair);
+  --color-background: var(--cas-page);
+  --color-foreground: var(--cas-ink);
+  --font-sans: var(--font-inter), "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif;
+  --font-heading: var(--font-playfair), "Noto Sans Devanagari", "Nirmala UI", Georgia, serif;
 
-  /* Real Springdale palette — pulled directly from the school's own site
-     (springdale.edu.np) rather than guessed, since this app is built for
-     that school. Named to match their tokens: --color-primary is what
-     their own CSS calls "navy" (it's teal-green, not blue — an alias in
-     their own codebase, not a mistake here). */
+  /* Springdale's own green and gold (springdale.edu.np). Green marks the main
+     action and the current page; gold marks "today". Nothing else uses them. */
   --color-primary: #008266;
-  --color-primary-light: #00a682;
   --color-primary-dark: #005f48;
   --color-gold: #eab308;
-  --color-gold-light: #fde047;
-  --color-gold-dark: #ca8a04;
-  --color-cream: #f8fafc;
-  --color-cream-dark: #e8edf2;
-  --color-accent-green: #10b981;
-  --color-crimson: #ef4444;
-  --color-ink: #1e293b;
-  --color-ink-muted: #475569;
 
-  /* brand-* aliases: every existing page/component already uses these
-     utility names (bg-brand-green, focus:ring-brand-blue, etc). Pointing
-     them at the real tokens above recolors the whole app without having
-     to touch each file individually. */
   --color-brand-green: var(--color-primary);
   --color-brand-green-dark: var(--color-primary-dark);
-  --color-brand-navy: var(--color-primary);
-  --color-brand-blue: var(--color-primary-light);
-  --color-brand-lime: var(--color-accent-green);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-playfair), Georgia, serif;
-}
-
-/* ==========================================================================
-   App-wide premium design system — matches the real school site
-   (springdale.edu.np) exactly: teal-green primary + gold accent, cream
-   surfaces, Playfair Display headings, Inter body, rounded-2xl cards with
-   soft tinted shadows, gold pill badges. Originally scoped to the
-   assessment pages only; now the default look for the whole application
-   (admin, teacher, login), per explicit direction to unify everything
-   under the real site's design. Class names keep the "cas-" prefix for
-   historical reasons but are used app-wide now, not just on CAS pages.
-   ========================================================================== */
 :root {
+  --cas-page: #f7f8f7;
   --cas-surface: #ffffff;
-  --cas-surface-2: var(--color-cream);
-  --cas-surface-3: var(--color-cream-dark);
-  --cas-border: var(--color-cream-dark);
-  --cas-border-strong: #cbd5e1;
-  --cas-ink: var(--color-ink);
-  --cas-ink-dim: var(--color-ink-muted);
-  --cas-ink-faint: #94a3b8;
+  --cas-surface-2: #f2f4f3;
+  --cas-border: rgba(27, 33, 31, 0.1);
+  --cas-border-strong: rgba(27, 33, 31, 0.24);
+  --cas-ink: #1b211f;
+  --cas-ink-dim: #4d5753;
+  --cas-ink-faint: #66706c;
   --cas-accent: var(--color-primary);
-  --cas-accent-ink: #ffffff;
-  --cas-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 30px rgba(15, 23, 42, 0.06);
-  --cas-shadow-hover: 0 28px 55px -22px rgba(0, 95, 72, 0.35);
+  --cas-accent-dark: var(--color-primary-dark);
+  --cas-accent-soft: #e6f2ef;
+  --cas-warn: #8a5a00;
+  --cas-warn-soft: #fdf5e0;
+  --cas-error: #b42318;
+  /* Height of the phone menu, so nothing sits underneath it. */
+  --menu-height: 0px;
 }
 
-.cas-theme {
-  /* No longer a distinct scoped panel — tokens above apply everywhere.
-     Kept as a marker class so existing page wrappers don't need edits. */
+@media (max-width: 767px) {
+  .has-phone-menu {
+    --menu-height: calc(64px + env(safe-area-inset-bottom));
+  }
 }
 
-.cas-masthead {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: #ecfdf5;
-  border-radius: 16px;
-  padding: 26px 24px;
-}
-.cas-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-gold) 20%, transparent);
-  color: var(--color-gold-light);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin: 0 0 12px;
-}
-.cas-title {
-  font-family: var(--font-playfair), Georgia, serif;
-  font-weight: 700;
-  font-size: clamp(22px, 3.4vw, 32px);
-  line-height: 1.15;
-  color: #fff;
-  margin: 0;
-}
-.cas-subtitle {
-  font-size: 14px;
-  color: #d1fae5;
-  margin-top: 6px;
-  max-width: 62ch;
+@layer base {
+  body {
+    background: var(--cas-page);
+    color: var(--cas-ink);
+    font-family: var(--font-inter), "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cas-accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
 }
 
-.cas-identity {
-  margin-top: 22px;
-  display: grid;
-  gap: 12px 22px;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  padding: 14px 18px;
-}
-.cas-identity-field label {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #d1fae5;
-}
-.cas-identity-field .value {
-  color: #fff;
-  font-size: 14.5px;
-  padding: 3px 0 5px;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
+@layer components {
+  /* Page header ------------------------------------------------------------ */
+  .cas-eyebrow {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cas-ink-dim);
+    margin-bottom: 4px;
+  }
+  .cas-title {
+    font-family: var(--font-playfair), "Noto Sans Devanagari", "Nirmala UI", Georgia, serif;
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .cas-subtitle {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--cas-ink-dim);
+    margin-top: 8px;
+    max-width: 64ch;
+  }
+  @media (min-width: 768px) {
+    .cas-title {
+      font-size: 32px;
+    }
+  }
+  .cas-identity {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .cas-identity dt {
+    color: var(--cas-ink-faint);
+  }
+  .cas-identity dd {
+    font-weight: 500;
+  }
+
+  /* Surfaces --------------------------------------------------------------- */
+  .cas-card {
+    background: var(--cas-surface);
+    border: 1px solid var(--cas-border);
+    border-radius: 12px;
+  }
+  a.cas-card {
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+  a.cas-card:hover {
+    border-color: var(--cas-border-strong);
+    background: var(--cas-surface-2);
+  }
+  .cas-label {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--cas-ink-dim);
+  }
+  .cas-notice {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 22px;
+    background: var(--cas-surface-2);
+    color: var(--cas-ink-dim);
+  }
+  .cas-notice.warn {
+    background: var(--cas-warn-soft);
+    color: var(--cas-warn);
+  }
+  .cas-badge {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    background: var(--cas-surface-2);
+    color: var(--cas-ink-dim);
+  }
+  .cas-badge.today {
+    background: var(--color-gold);
+    color: #2b2100;
+  }
+  .cas-badge.warn {
+    background: var(--cas-warn-soft);
+    color: var(--cas-warn);
+  }
+
+  /* Buttons ---------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    text-align: center;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--cas-accent);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--cas-accent-dark);
+  }
+  .btn-secondary {
+    background: var(--cas-surface);
+    border-color: var(--cas-border-strong);
+    color: var(--cas-ink);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--cas-surface-2);
+  }
+  .btn-icon {
+    width: 44px;
+    padding: 0;
+  }
+  .text-link {
+    color: var(--cas-accent);
+    font-weight: 500;
+  }
+  .text-link:hover {
+    text-decoration: underline;
+  }
+
+  /* A row of choices (class, term, section) */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--cas-border-strong);
+    border-radius: 8px;
+    background: var(--cas-surface);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--cas-ink);
+  }
+  .chip:hover {
+    background: var(--cas-surface-2);
+  }
+  .chip[aria-current] {
+    background: var(--cas-accent);
+    border-color: var(--cas-accent);
+    color: #fff;
+  }
+
+  /* Form fields. 16px text stops phones zooming in when a field is tapped. */
+  .cas-text,
+  .cas-date {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--cas-border-strong);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400;
+    background: var(--cas-surface);
+    color: var(--cas-ink);
+  }
+  .cas-text:focus,
+  .cas-date:focus {
+    outline: 2px solid var(--cas-accent);
+    outline-offset: -1px;
+  }
+
+  /* Tabs ------------------------------------------------------------------- */
+  .cas-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-bottom: 1px solid var(--cas-border);
+    margin-top: 24px;
+  }
+  .cas-tab-btn {
+    min-height: 48px;
+    padding: 8px 12px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--cas-ink-dim);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .cas-tab-btn:hover {
+    color: var(--cas-ink);
+  }
+  .cas-tab-btn[aria-selected="true"] {
+    color: var(--cas-accent);
+    border-bottom-color: var(--cas-accent);
+  }
+  @media (min-width: 768px) {
+    .cas-tabs {
+      justify-content: start;
+      grid-auto-columns: auto;
+    }
+    .cas-tab-btn {
+      padding-inline: 16px;
+    }
+  }
+
+  /* The 1-4 marks: boxes to tap, like the boxes in the paper record book ---- */
+  .mark-boxes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 320px;
+    border: 1px solid var(--cas-border-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--cas-surface);
+  }
+  .mark-box {
+    min-height: 48px;
+    font-size: 18px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--cas-ink-dim);
+    transition: background-color 120ms var(--ease-out);
+  }
+  .mark-box + .mark-box {
+    border-left: 1px solid var(--cas-border);
+  }
+  .mark-box:hover {
+    background: var(--cas-surface-2);
+  }
+  .mark-box:focus-visible {
+    outline-offset: -2px;
+  }
+  .mark-box[aria-pressed="true"] {
+    background: var(--cas-accent);
+    color: #fff;
+  }
+  .mark-box[aria-pressed="true"]:focus-visible {
+    outline-color: #fff;
+    outline-offset: -4px;
+  }
+  @media (min-width: 768px) {
+    .mark-boxes {
+      width: 144px;
+    }
+    .mark-box {
+      min-height: 36px;
+      font-size: 15px;
+    }
+  }
+
+  /* Stays in view above the phone menu, so Save is never out of reach */
+  .save-bar {
+    position: sticky;
+    bottom: var(--menu-height);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 16px -16px 0;
+    padding: 12px 16px;
+    background: var(--cas-surface);
+    border-top: 1px solid var(--cas-border-strong);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cas-ink-dim);
+  }
+  @media (min-width: 768px) {
+    .save-bar {
+      margin-inline: 0;
+      border: 1px solid var(--cas-border-strong);
+      border-radius: 12px;
+      bottom: 16px;
+    }
+  }
+
+  /* Tables ----------------------------------------------------------------- */
+  .cas-table {
+    width: 100%;
+    text-align: left;
+    font-size: 15px;
+    line-height: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cas-table th,
+  .cas-table td {
+    padding: 12px 16px;
+    vertical-align: middle;
+  }
+  .cas-table thead th {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--cas-ink-dim);
+    border-bottom: 1px solid var(--cas-border-strong);
+  }
+  .cas-table tbody tr + tr > td {
+    border-top: 1px solid var(--cas-border);
+  }
+  .cas-table tfoot td {
+    border-top: 1px solid var(--cas-border-strong);
+    font-weight: 500;
+  }
+  .cas-table .num {
+    text-align: right;
+  }
+
+  /* On a phone each row becomes a block: its title, then label + value lines.
+     Cells get their label from data-label; cells without one span the row. */
+  @media (max-width: 767px) {
+    .cas-stack,
+    .cas-stack tbody,
+    .cas-stack tfoot,
+    .cas-stack tr,
+    .cas-stack td {
+      display: block;
+    }
+    .cas-stack thead {
+      display: none;
+    }
+    .cas-stack tr {
+      padding: 16px;
+    }
+    .cas-stack tbody tr + tr,
+    .cas-stack tfoot tr {
+      border-top: 1px solid var(--cas-border-strong);
+    }
+    .cas-stack tbody tr + tr > td,
+    .cas-stack tfoot td {
+      border-top: 0;
+    }
+    .cas-stack td {
+      padding: 4px 0;
+      text-align: left;
+    }
+    .cas-stack td[data-label] {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .cas-stack td[data-label]::before {
+      content: attr(data-label);
+      color: var(--cas-ink-faint);
+    }
+    /* Label above the control, for the mark boxes and other wide things */
+    .cas-stack td[data-label].wide {
+      display: block;
+      padding-top: 12px;
+    }
+    .cas-stack td[data-label].wide::before {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--cas-ink);
+      font-weight: 500;
+    }
+    .cas-stack td.phone-hide {
+      display: none;
+    }
+  }
+
+  /* A rubric level you can choose: a cell on a computer, a big option on a phone */
+  .cas-table .level-cell {
+    cursor: pointer;
+    user-select: none;
+    vertical-align: top;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cas-ink-dim);
+    border-left: 1px solid var(--cas-border);
+  }
+  .cas-table .level-cell:hover {
+    background: var(--cas-surface-2);
+  }
+  .cas-table .level-cell:focus-visible {
+    outline-offset: -2px;
+  }
+  .cas-table .level-cell.selected {
+    background: var(--cas-accent-soft);
+    color: var(--cas-ink);
+    box-shadow: inset 0 0 0 2px var(--cas-accent);
+  }
+  @media (max-width: 767px) {
+    .cas-stack td.level-cell.wide {
+      margin-top: 8px;
+      padding: 12px;
+      border: 1px solid var(--cas-border-strong);
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 22px;
+    }
+  }
+
+  .cas-readout {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--cas-ink);
+  }
+  .cas-readout.grade,
+  .cas-grade-letter {
+    font-weight: 500;
+    color: var(--cas-accent);
+  }
 }
 
-.cas-tabs {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--cas-border);
-  margin-top: 20px;
-}
-.cas-tab-btn {
-  appearance: none;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-family: inherit;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--cas-ink-dim);
-  padding: 12px 16px 10px;
-  border-bottom: 2.5px solid transparent;
-  white-space: nowrap;
-}
-.cas-tab-btn:hover {
-  color: var(--cas-ink);
-}
-.cas-tab-btn[aria-selected="true"] {
-  color: var(--cas-accent);
-  border-bottom-color: var(--cas-accent);
-}
-
-.cas-card {
-  background: var(--cas-surface);
-  border: 1px solid var(--cas-border);
-  border-radius: 16px;
-  box-shadow: var(--cas-shadow);
-  transition: box-shadow 0.2s ease;
-}
-a.cas-card:hover {
-  box-shadow: var(--cas-shadow-hover);
-}
-.cas-card-head {
-  background: var(--cas-surface-2);
-  border-bottom: 1px solid var(--cas-border);
-}
-.cas-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--cas-ink-faint);
-}
-
-table.cas-table thead th {
-  background: var(--cas-surface-2);
-  color: var(--cas-ink-dim);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--cas-border);
-}
-table.cas-table tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--cas-surface-2) 45%, transparent);
-}
-table.cas-table td,
-table.cas-table th {
-  border-bottom: 1px solid var(--cas-border);
-}
-table.cas-table tfoot td {
-  background: var(--cas-surface-2);
-  border-top: 2px solid var(--cas-border-strong);
-  border-bottom: none;
-  font-weight: 700;
-}
-
-.cas-select,
-.cas-date,
-.cas-text {
-  width: 100%;
-  min-width: 56px;
-  border: 1px solid var(--cas-border-strong);
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-size: 13px;
-  background: var(--cas-surface);
-  color: var(--cas-ink);
-}
-.cas-select:focus,
-.cas-date:focus,
-.cas-text:focus {
-  outline: 2px solid var(--cas-accent);
-  outline-offset: -1px;
-  border-color: var(--cas-accent);
-}
-.cas-readout {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--cas-ink);
-  background: var(--cas-surface);
-  border: 1px solid var(--cas-border);
-  border-radius: 6px;
-  padding: 3px 10px;
-  display: inline-block;
-}
-.cas-readout.grade {
-  color: var(--cas-accent-ink);
-  background: var(--cas-accent);
-  border-color: var(--cas-accent);
-}
-
-table.cas-plain {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--cas-surface);
-  border: 1px solid var(--cas-border);
-  border-radius: 16px;
-  overflow: hidden;
-}
-table.cas-plain th,
-table.cas-plain td {
-  border-bottom: 1px solid var(--cas-border);
-  padding: 10px 12px;
-  font-size: 13.5px;
-  text-align: left;
-  color: var(--cas-ink);
-}
-table.cas-plain thead th {
-  background: var(--cas-surface-2);
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--cas-ink-dim);
-}
-table.cas-plain tbody tr:last-child td {
-  border-bottom: none;
-}
-td.cas-grade-letter {
-  font-weight: 700;
-  color: var(--cas-accent);
-}
-
-/* Small gold pill badge, matching the real site's eyebrow/label pattern.
-   Usable anywhere (page headers, status indicators). */
-.cas-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
-  color: var(--color-gold-dark);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

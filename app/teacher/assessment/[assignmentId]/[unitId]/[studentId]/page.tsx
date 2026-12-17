@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeUnitResult, ACHIEVEMENT_LEVELS, GRADE_SCALE } from "@/lib/grading";
 import { PendingButton } from "@/components/ui/pending-button";
-import { ScoreSelect } from "@/components/ui/score-select";
+import { MarkBoxes } from "@/components/ui/mark-boxes";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { SavedBanner } from "@/components/ui/saved-banner";
 import { CasMasthead } from "@/components/assessment/cas-masthead";
@@ -91,7 +91,7 @@ export default async function StudentAssessmentPage(
     <div className="cas-theme">
       <Breadcrumbs
         items={[
-          { label: "Assessment", href: "/teacher/assessment" },
+          { label: "Marks", href: "/teacher/assessment" },
           {
             label: `${assignment.subject.name} — ${className}`,
             href: `/teacher/assessment/${assignmentId}`,
@@ -101,28 +101,17 @@ export default async function StudentAssessmentPage(
         ]}
       />
       <CasMasthead
-        eyebrow="Student Learning Achievement Assessment"
-        title={`${assignment.subject.name} — Learning Achievement Record`}
-        subtitle={unit.title}
+        eyebrow={`${assignment.subject.name} · ${unit.title}`}
+        title={student.name}
         identity={[
           { label: "School", value: school?.name ?? "—" },
-          { label: "Class", value: assignment.grade.name },
-          { label: "Section", value: assignment.section.name },
-          { label: "Subject", value: assignment.subject.name },
-          { label: "Student Name", value: student.name },
-          { label: "Roll No.", value: student.rollNumber },
+          { label: "Class", value: className },
+          { label: "Roll no.", value: student.rollNumber },
         ]}
+        actions={<CasGuide />}
       />
-      <div className="mt-4">
-        <CasGuide />
-      </div>
-      {saved && (
-        <div className="mt-6">
-          <SavedBanner message="Assessment saved" />
-        </div>
-      )}
+      {saved && <SavedBanner message="Marks saved" />}
       {scanned && (
-        <div className="mt-6">
           <SavedBanner
             message={
               scanned === "photo-only"
@@ -134,30 +123,27 @@ export default async function StudentAssessmentPage(
                     : `Photo saved and ${scanned} score${scanned === "1" ? "" : "s"} filled in below — please check against the photo before saving.`
             }
           />
-        </div>
       )}
 
       <CasTabs
         tabs={[
           {
-            label: "Assessment Record",
+            label: "Record",
             content: (
-              <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
               <form action={saveStudentAssessment}>
                 <input type="hidden" name="assignmentId" value={assignmentId} />
                 <input type="hidden" name="unitId" value={unitId} />
                 <input type="hidden" name="studentId" value={studentId} />
 
-                <div className="cas-card overflow-x-auto">
-                  <table className="cas-table w-full text-left text-sm" style={{ minWidth: 820 }}>
+                <div className="cas-card md:overflow-x-auto">
+                  <table className="cas-table cas-stack">
                     <thead>
                       <tr>
-                        <th className="px-3 py-2">No.</th>
-                        <th className="px-3 py-2">Content</th>
-                        <th className="px-3 py-2">Learning outcome</th>
-                        <th className="px-3 py-2">Regular evaluation</th>
-                        <th className="px-3 py-2">Evaluation after support</th>
-                        <th className="px-3 py-2">Remarks</th>
+                        <th>Skill</th>
+                        <th>Regular evaluation</th>
+                        <th>Evaluation after support</th>
+                        <th>Remarks</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -170,35 +156,49 @@ export default async function StudentAssessmentPage(
                         const versionKey = s ? s.updatedAt.getTime() : "new";
                         return (
                           <tr key={a.id}>
-                            <td className="px-3 py-2 text-center text-[color:var(--cas-ink-faint)]">{i + 1}</td>
-                            <td className="px-3 py-2 font-medium text-[color:var(--cas-ink)]">{a.skillArea.name}</td>
-                            <td className="px-3 py-2 text-[color:var(--cas-ink-dim)]">{a.description}</td>
-                            <td className="px-2 py-2" key={`regular-${a.id}-${versionKey}`}>
-                              <div className="flex flex-col gap-1">
+                            <td className="align-top md:min-w-64">
+                              <p className="text-base font-medium">
+                                {i + 1}. {a.skillArea.name}
+                              </p>
+                              <p className="mt-1 text-[color:var(--cas-ink-dim)]">{a.description}</p>
+                            </td>
+                            <td data-label="Regular evaluation" className="wide align-top" key={`regular-${a.id}-${versionKey}`}>
+                              <div className="flex max-w-80 flex-col gap-2">
+                                <MarkBoxes
+                                  name={`regular_${a.id}`}
+                                  defaultValue={s?.regularScore}
+                                  label={`Regular evaluation, ${a.skillArea.name}`}
+                                />
                                 <input
                                   type="date"
                                   name={`regularDate_${a.id}`}
+                                  aria-label={`Date of regular evaluation, ${a.skillArea.name}`}
                                   defaultValue={toDateInputValue(s?.regularDate ?? null)}
                                   className="cas-date"
                                 />
-                                <ScoreSelect name={`regular_${a.id}`} defaultValue={s?.regularScore} />
                               </div>
                             </td>
-                            <td className="px-2 py-2" key={`remedial-${a.id}-${versionKey}`}>
-                              <div className="flex flex-col gap-1">
+                            <td data-label="Evaluation after support" className="wide align-top" key={`remedial-${a.id}-${versionKey}`}>
+                              <div className="flex max-w-80 flex-col gap-2">
+                                <MarkBoxes
+                                  name={`remedial_${a.id}`}
+                                  defaultValue={s?.remedialScore}
+                                  label={`Evaluation after support, ${a.skillArea.name}`}
+                                />
                                 <input
                                   type="date"
                                   name={`remedialDate_${a.id}`}
+                                  aria-label={`Date of evaluation after support, ${a.skillArea.name}`}
                                   defaultValue={toDateInputValue(s?.remedialDate ?? null)}
                                   className="cas-date"
                                 />
-                                <ScoreSelect name={`remedial_${a.id}`} defaultValue={s?.remedialScore} />
                               </div>
                             </td>
-                            <td className="px-2 py-2" key={`remark-${a.id}-${versionKey}`}>
+                            <td data-label="Remarks" className="wide align-top md:min-w-40" key={`remark-${a.id}-${versionKey}`}>
                               <input
                                 type="text"
                                 name={`remark_${a.id}`}
+                                aria-label={`Remarks, ${a.skillArea.name}`}
                                 defaultValue={s?.remark ?? ""}
                                 className="cas-text"
                               />
@@ -207,29 +207,20 @@ export default async function StudentAssessmentPage(
                         );
                       })}
                     </tbody>
-                    <tfoot>
-                      <tr>
-                        <td colSpan={3} className="px-3 py-3 text-right text-[color:var(--cas-ink-dim)]">
-                          Sum of scores &middot; Achievement percentage &middot; Grade
-                        </td>
-                        <td colSpan={3} className="px-3 py-3">
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span className="cas-readout">
-                              {result.sum} / {result.totalPossible}
-                            </span>
-                            <span className="cas-readout">{result.percentage.toFixed(1)}%</span>
-                            <span className="cas-readout grade">
-                              {result.grade} (GPA {result.gpa})
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    </tfoot>
                   </table>
                 </div>
 
-                <div className="mt-4">
-                  <PendingButton pendingLabel="Saving...">Save</PendingButton>
+                <div className="save-bar">
+                  <span>
+                    <span className="cas-readout">
+                      {result.sum} / {result.totalPossible}
+                    </span>{" "}
+                    · {result.percentage.toFixed(1)}% ·{" "}
+                    <span className="cas-readout grade">
+                      {result.grade} (GPA {result.gpa})
+                    </span>
+                  </span>
+                  <PendingButton pendingLabel="Saving...">Save marks</PendingButton>
                 </div>
               </form>
 
@@ -246,10 +237,10 @@ export default async function StudentAssessmentPage(
             label: "Rubrics",
             content:
               rubrics.length === 0 ? (
-                <div className="cas-card p-6 text-center text-[color:var(--cas-ink-dim)]">
+                <div className="cas-notice">
                   Rubric-based grading isn&apos;t set up for {assignment.subject.name} yet — this
-                  subject only has the achievement scale (1–4) shown in the Assessment Record and
-                  Grading Scale tabs so far.
+                  subject only has the achievement scale (1–4) shown in the Record and
+                  Grades guide tabs so far.
                 </div>
               ) : (
                 <form action={saveRubricScores}>
@@ -257,19 +248,20 @@ export default async function StudentAssessmentPage(
                   <input type="hidden" name="unitId" value={unitId} />
                   <input type="hidden" name="studentId" value={studentId} />
                   <RubricScorer rubrics={rubrics} initialScores={rubricScoreByCriterion} />
-                  <div className="mt-4">
-                    <PendingButton pendingLabel="Saving...">Save rubric scores</PendingButton>
+                  <div className="save-bar">
+                    <span>Tap the level that fits the student best</span>
+                    <PendingButton pendingLabel="Saving...">Save rubrics</PendingButton>
                   </div>
                 </form>
               ),
           },
           {
-            label: "Grading Scale",
+            label: "Grades guide",
             content: (
               <div className="grid gap-6 lg:grid-cols-2">
                 <div>
                   <h3 className="cas-label mb-2">Achievement level (1–4)</h3>
-                  <table className="cas-plain">
+                  <table className="cas-table cas-card">
                     <thead>
                       <tr>
                         <th>Level</th>
@@ -291,8 +283,8 @@ export default async function StudentAssessmentPage(
                   </table>
                 </div>
                 <div>
-                  <h3 className="cas-label mb-2">Percentage &rarr; Grade conversion</h3>
-                  <table className="cas-plain">
+                  <h3 className="cas-label mb-2">Percentage to grade</h3>
+                  <table className="cas-table cas-card">
                     <thead>
                       <tr>
                         <th>Achievement %</th>

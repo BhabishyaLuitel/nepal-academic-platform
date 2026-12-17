@@ -44,9 +44,58 @@ model AcademicYear {
   school           School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   teacherAssignments TeacherAssignment[]
   academicPlans      AcademicPlan[]
+  terms              Term[]
+  calendarEvents     CalendarEvent[]
 
   @@unique([schoolId, name])
   @@index([schoolId])
+}
+
+// A term of the academic year (the school runs four: First, Second, Third,
+// Final). Dates are null when the school calendar for that part of the year
+// hasn't been entered. startDate/endDate = teaching window before the exam.
+model Term {
+  id             String    @id @default(cuid())
+  academicYearId String
+  order          Int
+  name           String
+  startDate      DateTime?
+  endDate        DateTime?
+  examStart      DateTime?
+  examEnd        DateTime?
+  resultDate     DateTime?
+
+  academicYear  AcademicYear   @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  academicPlans AcademicPlan[]
+  examScores    ExamScore[]
+
+  @@unique([academicYearId, order])
+}
+
+enum CalendarEventKind {
+  HOLIDAY
+  EXAM
+  EVENT
+  NATIONAL_DAY
+  INFO
+}
+
+// One entry of the school's academic calendar. grades = the grade orders it
+// applies to (empty = whole school); noClass = regular classes don't run.
+model CalendarEvent {
+  id             String            @id @default(cuid())
+  academicYearId String
+  title          String
+  bsLabel        String? // as printed on the calendar, e.g. "Poush 17–26"
+  kind           CalendarEventKind
+  startDate      DateTime
+  endDate        DateTime
+  grades         Int[]
+  noClass        Boolean           @default(false)
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  @@index([academicYearId, startDate])
 }
 
 model Grade {
@@ -54,6 +103,9 @@ model Grade {
   schoolId String
   name     String // e.g. "Grade 5"
   order    Int
+  // Share of the final subject result that comes from terminal exams, in
+  // percent. 0 = CAS only (Grades 1–5, 2083 policy); 50 = CAS 50 + exam 50.
+  examWeight Int @default(0)
 
   school   School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   sections Section[]
@@ -103,6 +155,7 @@ model Student {
   assessmentScores AssessmentScore[]
   rubricScores     RubricScore[]
   ledgerPhotos     LedgerPhoto[]
+  examScores       ExamScore[]
 
   @@unique([sectionId, rollNumber])
   @@index([schoolId])
@@ -119,6 +172,7 @@ model Subject {
 
   teacherAssignments TeacherAssignment[]
   academicPlans      AcademicPlan[]
+  examScores         ExamScore[]
 
   @@unique([schoolId, name])
   @@index([schoolId])
@@ -148,6 +202,7 @@ model User {
   recordedRubricScores     RubricScore[]
   createdRubrics           Rubric[]
   uploadedLedgerPhotos     LedgerPhoto[]
+  recordedExamScores       ExamScore[]
 
   @@index([schoolId])
 }
@@ -186,6 +241,9 @@ model CurriculumSubject {
   id                String @id @default(cuid())
   curriculumGradeId String
   name              String // e.g. "Mathematics"
+  // CDC-format front matter: introduction, level competencies, learning
+  // facilitation, evaluation method, exam blueprint. Shape: lib/curriculum.ts.
+  overview          Json?
 
   curriculumGrade CurriculumGrade @relation(fields: [curriculumGradeId], references: [id], onDelete: Cascade)
   units           CurriculumUnit[]
@@ -212,6 +270,10 @@ model CurriculumUnit {
   curriculumSubjectId String
   title               String // e.g. "Fractions"
   order               Int
+  strand              String? // e.g. "S3 Graphics and multimedia"
+  theoryPeriods       Int?
+  practicalPeriods    Int?
+  product             String? // what each student makes for the portfolio
 
   curriculumSubject CurriculumSubject @relation(fields: [curriculumSubjectId], references: [id], onDelete: Cascade)
   topics            CurriculumTopic[]
@@ -263,6 +325,7 @@ model CurriculumTopic {
   curriculumUnitId String
   title            String // e.g. "Introduction to fractions"
   order            Int
+  kind             String? // "Th" (theory) or "Pr" (practical)
 
   curriculumUnit CurriculumUnit @relation(fields: [curriculumUnitId], references: [id], onDelete: Cascade)
   planPeriods    PlanPeriod[]
@@ -271,8 +334,9 @@ model CurriculumTopic {
 }
 
 model LearningOutcome {
-  id               String @id @default(cuid())
+  id               String  @id @default(cuid())
   curriculumUnitId String
+  code             String? // e.g. "G4.5.2" = Grade 4, Unit 5, outcome 2
   description      String
 
   curriculumUnit CurriculumUnit @relation(fields: [curriculumUnitId], references: [id], onDelete: Cascade)
@@ -309,8 +373,11 @@ model AcademicPlan {
   subjectId        String
   curriculumUnitId String
   teacherId        String
+  termId           String? // which term the unit is taught in
+  sequence         Int      @default(0) // order of the unit within its term
   createdAt        DateTime @default(now())
 
+  term           Term?          @relation(fields: [termId], references: [id], onDelete: SetNull)
   academicYear   AcademicYear   @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
   grade          Grade          @relation(fields: [gradeId], references: [id], onDelete: Cascade)
   section        Section        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
@@ -442,4 +509,29 @@ model LedgerPhoto {
 
   @@unique([studentId, curriculumUnitId])
   @@index([studentId])
+}
+
+// ---------------------------------------------------------------------------
+// Terminal exam marks (grades whose Grade.examWeight > 0, e.g. Grades 6–7).
+// One mark per student × subject × term; combined with the CAS percentage on
+// the report card.
+// ---------------------------------------------------------------------------
+
+model ExamScore {
+  id                  String   @id @default(cuid())
+  studentId           String
+  subjectId           String
+  termId              String
+  marks               Float?
+  fullMarks           Float    @default(50)
+  recordedByTeacherId String
+  updatedAt           DateTime @updatedAt
+
+  student    Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject    Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  term       Term    @relation(fields: [termId], references: [id], onDelete: Cascade)
+  recordedBy User    @relation(fields: [recordedByTeacherId], references: [id])
+
+  @@unique([studentId, subjectId, termId])
+  @@index([subjectId, termId])
 }

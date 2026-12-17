@@ -1,6 +1,6 @@
 # Project Progress
 
-_Last updated: 2026-09-13_
+_Last updated: 2026-12-06_
 
 See also [HANDBOOK.md](HANDBOOK.md) for the fuller domain-knowledge/architecture write-up
 this file's details feed into.
@@ -35,8 +35,8 @@ pending — the user is providing photos of the actual register separately.
 
 ### Admin
 Academic years, grades/sections, subjects, teachers, teacher assignments — CRUD, scoped
-to the signed-in admin's school. Premium teal/gold design matching the real
-springdale.edu.np site, applied app-wide.
+to the signed-in admin's school. Plain, calm design in the school's green
+(redesigned December 2026 for phone and non-technical use; see HANDBOOK section 5).
 
 ### Teacher
 - **My Classes**, **Curriculum** browser (read-only), **Academic planning** (curriculum
@@ -174,6 +174,41 @@ Still open:
   detail were provided for Grades 1–2 (Grades 3–5 rosters already match what's
   seeded); deliberately deferred, not yet acted on.
 - No offline support.
+
+## Computer curriculum, Grades 3–7, mapped to the 2083 calendar (2026-12-06)
+
+- **New Computer curriculum** for Grades 3–7 (replaces the old Grade 3–5 draft), from the
+  approved "Grades 3-7 Computer Progression Map": 32 units, each with coded learning
+  outcomes (G4.5.2 = Grade 4, Unit 5, outcome 2), Th/Pr periods, strand, student product,
+  five CAS achievements (one per register skill area) and a 4×4 unit project rubric.
+  Content lives in `prisma/computer/grade3.ts` … `grade7.ts`; re-run with
+  `npx tsx prisma/seed-computer.ts` (also part of `npm run db:seed`).
+- **CDC-format front matter** per grade (`CurriculumSubject.overview`): introduction,
+  grade competencies, scope and sequence, facilitation, evaluation method, and for
+  Grades 6–7 a terminal-exam blueprint. Shown on the Curriculum page.
+- **School calendar 2083 B.S.** (`prisma/data/calendar-2083.ts`, Kartik–Chaitra from the
+  printed calendar) → `Term` and `CalendarEvent` tables. Terms 1–2 have no dates (pages
+  not provided). Academic year renamed from the mislabelled "2082/83 B.S." to "2083 B.S."
+- **Year plan** (`/teacher/planning/[assignmentId]`): units by term, every period dated
+  by week (one Sun–Tue, one Wed–Fri, skipping holidays/exams/events) via
+  `lib/planning.ts`; move units between terms, reorder, re-date; capacity warning.
+  Terms 1–2 units are marked taught (curriculum adopted mid-year).
+- **Lesson plans** for every Third Term and Final Term period. Full unit plans exist for
+  all Term 3/Final units (used from 2084). In 2083 the Third Term is **condensed** into the
+  8 periods left from Mangsir 20 to the exam (`prisma/computer/term3-2083.ts`, 40 plans);
+  the Final Term uses the full plans (20 per grade). 140 lesson plans in the database.
+- **Re-dating rule:** taught/skipped periods keep their dates; planned periods are placed
+  only on calendar slots from today (Nepal time) on.
+- **Gemini model** switched from `gemini-2.5-flash` (retiring) to `gemini-3.5-flash-lite`;
+  override with `GEMINI_MODEL` in `.env`. Lesson-plan generation re-tested; ledger photo
+  scan (same model, parked feature) not re-tested.
+- **Grades 6–7 added** (Computer only) with `Grade.examWeight` = 50: terminal-exam marks
+  entry (`/teacher/exams/[assignmentId]`), report card = CAS 50% + exam 50%. Admin can
+  set CAS-only or 50/50 per grade.
+- **Report card change (all subjects):** only assessed outcomes count toward CAS %;
+  unassessed units no longer count as zero. Shows "x of y outcomes assessed".
+- Open: Grade 6–7 student rosters not entered; Baisakh–Ashwin calendar pages; confirm
+  "Primary" = Grades 1–5 and "Secondary" = 6–10 for calendar events.
 
 ## What the final product must look like
 

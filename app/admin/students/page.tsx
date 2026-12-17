@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { CasMasthead } from "@/components/assessment/cas-masthead";
 import { Field, TextInput, Select, SubmitButton } from "@/components/ui/form";
 import { createStudent } from "./actions";
 
@@ -25,7 +26,7 @@ export default async function StudentsPage({
   const sections = grades.flatMap((grade) =>
     grade.sections.map((section) => ({
       id: section.id,
-      label: `${grade.name} - ${section.name}`,
+      label: `${grade.name} ${section.name}`,
     })),
   );
 
@@ -46,46 +47,43 @@ export default async function StudentsPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Students</h1>
+      <CasMasthead title="Students" subtitle="Choose a class to see its students or add a new one." />
 
-      <nav className="mt-4 flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Classes" className="mt-6 flex flex-wrap gap-2">
         {sections.map((section) => (
           <Link
             key={section.id}
             href={`/admin/students?sectionId=${section.id}`}
-            className={`rounded-full px-3 py-1 ${
-              selectedSection === section.id
-                ? "bg-brand-green text-white"
-                : "cas-card text-[color:var(--cas-ink-dim)]"
-            }`}
+            aria-current={selectedSection === section.id ? "page" : undefined}
+            className="chip"
           >
             {section.label}
           </Link>
         ))}
         {sections.length === 0 && (
-          <p className="text-sm text-slate-400">
+          <p className="cas-notice">
             Add a grade and section first before adding students.
           </p>
         )}
       </nav>
 
       {selectedSection && (
-        <>
-          <div className="cas-card mt-6 overflow-hidden">
-            <table className="cas-table w-full text-left text-sm">
+        <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="cas-card overflow-hidden">
+            <table className="cas-table">
               <thead>
                 <tr>
-                  <th className="px-4 py-2">Roll No.</th>
-                  <th className="px-4 py-2">Name</th>
-                  <th className="px-4 py-2">Guardian</th>
+                  <th>Roll no.</th>
+                  <th>Name</th>
+                  <th>Guardian</th>
                 </tr>
               </thead>
               <tbody>
                 {students.map((student) => (
                   <tr key={student.id}>
-                    <td className="px-4 py-2 text-[color:var(--cas-ink)]">{student.rollNumber}</td>
-                    <td className="px-4 py-2 text-[color:var(--cas-ink)]">{student.name}</td>
-                    <td className="px-4 py-2 text-[color:var(--cas-ink-dim)]">
+                    <td>{student.rollNumber}</td>
+                    <td>{student.name}</td>
+                    <td className="text-[color:var(--cas-ink-dim)]">
                       {student.guardianName
                         ? `${student.guardianName}${student.guardianRelation ? ` (${student.guardianRelation})` : ""}`
                         : "—"}
@@ -94,7 +92,7 @@ export default async function StudentsPage({
                 ))}
                 {students.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-4 py-6 text-center text-[color:var(--cas-ink-faint)]">
+                    <td colSpan={3} className="text-[color:var(--cas-ink-dim)]">
                       No students in this section yet.
                     </td>
                   </tr>
@@ -103,8 +101,8 @@ export default async function StudentsPage({
             </table>
           </div>
 
-          <div className="cas-card mt-8 max-w-md p-6">
-            <h2 className="font-medium text-[color:var(--cas-ink)]">Add student</h2>
+          <div className="cas-card p-5">
+            <h2 className="text-lg font-medium">Add student</h2>
             <form action={createStudent} className="mt-4 space-y-4">
               <input type="hidden" name="sectionId" value={selectedSection} />
               <Field label="Full name">
@@ -133,7 +131,7 @@ export default async function StudentsPage({
               <SubmitButton icon={Plus}>Add student</SubmitButton>
             </form>
           </div>
-        </>
+        </div>
       )}
     </div>
   );
